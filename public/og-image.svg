@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="عطلان فون | Atlan Phone — موبايلك عطلان؟ هنرجعهولك شغال">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#03183e"/>
+      <stop offset=".55" stop-color="#062a6b"/>
+      <stop offset="1" stop-color="#0a3d8f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".12" cy=".95" r=".55">
+      <stop offset="0" stop-color="#ff7a00" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff7a00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g stroke="#ffffff" stroke-opacity=".14" stroke-width="2">
+    <path d="M820 630 L1140 0"/><path d="M890 630 L1210 0"/><path d="M960 630 L1280 0"/>
+  </g>
+  <!-- موبايل -->
+  <g>
+    <rect x="108" y="78" width="320" height="470" rx="48" fill="#f8fbff"/>
+    <rect x="128" y="104" width="280" height="418" rx="34" fill="#062a6b"/>
+    <rect x="228" y="116" width="80" height="18" rx="9" fill="#03183e"/>
+    <text x="392" y="205" text-anchor="end" direction="rtl" font-family="Cairo,Tahoma,sans-serif" font-size="44" font-weight="900" fill="#ffffff">عطلان فون</text>
+    <text x="392" y="252" text-anchor="end" font-family="Cairo,Tahoma,sans-serif" font-size="27" font-weight="700" fill="#ff8a1f">Atlan Phone</text>
+    <path d="M176 292 L226 340 L202 382 L252 430 M226 340 L282 322" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="356" cy="326" r="26" fill="#ff7a00"/>
+    <path d="M342 326 L352 338 L372 314" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 452 L372 380" stroke="#ff7a00" stroke-width="30" stroke-linecap="round"/>
+    <path d="M282 470 L312 440" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
+  </g>
+  <!-- اللوجو -->
+  <g>
+    <rect x="688" y="48" width="444" height="124" rx="30" fill="#ffffff"/>
+    <rect x="1030" y="68" width="56" height="74" rx="14" fill="none" stroke="#062a6b" stroke-width="7"/>
+    <path d="M1012 146 L1062 96" stroke="#ff7a00" stroke-width="15" stroke-linecap="round"/>
+    <text x="1008" y="112" text-anchor="end" direction="rtl" font-family="Cairo,Tahoma,sans-serif" font-size="46" font-weight="900" fill="#062a6b">عطلان فون</text>
+    <text x="1000" y="154" text-anchor="end" font-family="Cairo,Tahoma,sans-serif" font-size="24" font-weight="700" fill="#ff7a00">Atlan Phone</text>
+  </g>
+  <rect x="850" y="212" width="282" height="52" rx="26" fill="#ff7a00"/>
+  <text x="991" y="248" text-anchor="middle" direction="rtl" font-family="Cairo,Tahoma,sans-serif" font-size="27" font-weight="800" fill="#ffffff">صيانة تليق بموبايلك</text>
+  <text x="1132" y="352" text-anchor="end" direction="rtl" font-family="Cairo,Tahoma,sans-serif" font-size="76" font-weight="900" fill="#ffffff">موبايلك عطلان؟</text>
+  <text x="1132" y="438" text-anchor="end" direction="rtl" font-family="Cairo,Tahoma,sans-serif" font-size="64" font-weight="900" fill="#ff8a1f">هنرجعهولك شغال</text>
+  <text x="1132" y="492" text-anchor="end" direction="rtl" font-family="Cairo,Tahoma,sans-serif" font-size="30" font-weight="700" fill="#dceaff">صيانة   قطع غيار   إكسسوارات   تليفونات للبيع</text>
+  <rect x="612" y="528" width="520" height="60" rx="30" fill="#103a70" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
+  <text x="1102" y="568" text-anchor="end" direction="rtl" font-family="Cairo,Tahoma,sans-serif" font-size="23" font-weight="700" fill="#ffffff">وسط البلد، شارع عبد العزيز</text>
+  <text x="632" y="568" font-family="Cairo,Tahoma,sans-serif" font-size="27" font-weight="800" fill="#ffbe78">01109115996</text>
+</svg>

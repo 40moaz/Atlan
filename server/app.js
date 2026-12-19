@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import crypto from 'crypto';
+import { OG_IMAGE_PNG_BASE64 } from './og-image.js';
 
 const app = express();
 app.use(cors());
@@ -116,6 +117,17 @@ function requireAdmin(req, res, next) {
 }
 
 /* ---------- المسارات ---------- */
+/* صورة معاينة اللينك 1200x630 — PNG من نص Base64، من غير قاعدة بيانات */
+const ogImageBuffer = Buffer.from(OG_IMAGE_PNG_BASE64, 'base64');
+app.get('/api/og-image.png', (req, res) => {
+  res.set({
+    'Content-Type': 'image/png',
+    'Content-Length': ogImageBuffer.length,
+    'Cache-Control': 'public, max-age=86400, s-maxage=604800',
+  });
+  res.send(ogImageBuffer);
+});
+
 app.get('/api/health', async (req, res) => {
   try {
     await connectDB();
