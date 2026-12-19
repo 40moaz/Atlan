@@ -56,9 +56,9 @@ const FALLBACK = [
 ];
 
 
-function Card({item,index}){
+function Card({item,index,reveal=true}){
  const glyph=item.type==='service'?ICONS.tool:item.type==='accessory'?ICONS.zap:ICONS.phone;
- return <article className="card reveal" style={{'--delay':`${(index%4)*70}ms`}}>
+ return <article className={`card ${reveal?'reveal in':''}`} style={{'--delay':`${(index%4)*70}ms`}}>
   <div className="card-media">{item.image?<img src={item.image} alt={item.title} loading="lazy"/>:<div className="card-art"><span className="art-ring"/><span className="art-icon"><Icon d={glyph} size={42}/></span><span className="art-line"/></div>}
   {item.badge&&<span className="badge">{item.badge}</span>}<span className="card-type">{TYPE_LABELS[item.type]}</span></div>
   <div className="card-body"><h3>{item.title}</h3><p>{item.description}</p>
@@ -66,12 +66,56 @@ function Card({item,index}){
   <a className="card-link" href={waLink(`السلام عليكم، عايز أستفسر عن: ${item.title}`)} target="_blank" rel="noreferrer">اطلب دلوقتي <Icon d={ICONS.arrow} size={17}/></a></div></div>
  </article>;
 }
-function Section({id,kicker,title,sub,items,tone=''}){
+function Section({id,kicker,title,sub,items,tone='',allHref,allLabel}){
  if(!items.length)return null;
  return <section className={`section ${tone}`} id={id}><div className="container">
  <div className="section-head reveal"><div><p className="kicker"><span/>{kicker}</p><h2>{title}</h2></div><p className="section-sub">{sub}</p></div>
- <div className="grid">{items.map((item,i)=><Card key={item._id} item={item} index={i}/>)}</div>
+ <div className="grid">{items.slice(0,4).map((item,i)=><Card key={item._id} item={item} index={i}/>)}</div>
+ {allHref&&<div className="section-more reveal"><a className="btn btn-more" href={allHref}>{allLabel}<span className="more-count">{items.length}</span><Icon d={ICONS.arrow} size={19}/></a></div>}
  </div></section>;
+}
+const CATEGORIES={
+ service:{route:'services',kicker:'خدمات الصيانة',title:'كل خدمات الصيانة',sub:'كل الأعطال والخدمات المتاحة في مكان واحد — دور على خدمتك واطلبها واتساب على طول.',allLabel:'شوف كل الخدمات',search:'دور على خدمة صيانة…'},
+ accessory:{route:'accessories',kicker:'الإكسسوارات',title:'كل الإكسسوارات',sub:'كل الكفرات والاسكرينات والشواحن والإكسسوارات المتاحة لموبايلك.',allLabel:'شوف كل الإكسسوارات',search:'دور على إكسسوار…'},
+ phone:{route:'phones',kicker:'تليفونات للبيع',title:'كل التليفونات للبيع',sub:'كل التليفونات المتاحة للبيع — قارن واختار واسأل عن المتاح دلوقتي.',allLabel:'شوف كل التليفونات',search:'دور على تليفون…'},
+};
+function CategoryPage({type,items,enabled,settingsReady,header,footer}){
+ const meta=CATEGORIES[type];
+ const [query,setQuery]=useState(''); const [filter,setFilter]=useState('all'); const [sort,setSort]=useState('order');
+ const visible=useMemo(()=>{
+  let list=items.filter(item=>{
+   const matchesQuery=`${item.title} ${item.description||''} ${item.badge||''}`.toLowerCase().includes(query.trim().toLowerCase());
+   const matchesFilter=filter==='all'||(filter==='priced'&&item.price!=null)||(filter==='badge'&&!!item.badge)||(filter==='image'&&!!item.image);
+   return matchesQuery&&matchesFilter;
+  });
+  if(sort==='price-low')list=[...list].sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
+  if(sort==='price-high')list=[...list].sort((a,b)=>(b.price??-Infinity)-(a.price??-Infinity));
+  if(sort==='name')list=[...list].sort((a,b)=>a.title.localeCompare(b.title,'ar'));
+  return list;
+ },[items,query,filter,sort]);
+ return <>{header}<main className="category-page">
+  <section className="category-hero"><div className="hero-glow glow-a"/><div className="hero-glow glow-b"/><div className="hero-grid-bg"/>
+   <div className="container category-hero-in">
+    <a className="category-back" href="#/"><Icon d={ICONS.arrow} size={19}/> رجوع للرئيسية</a>
+    <p className="kicker light"><span/>{meta.kicker}</p><h1>{meta.title}</h1><p>{meta.sub}</p>
+    <div className="category-meta"><span><strong>{items.length}</strong> عنصر متاح</span><span>{SHOP_ADDRESS}</span></div>
+   </div></section>
+  <section className="category-body"><div className="container">
+   {!settingsReady?<div className="category-empty"><span className="spinner dark"/><h2>جاري تحميل القسم…</h2></div>
+   :!enabled?<div className="category-empty"><span className="category-empty-icon"><Icon d={ICONS.eyeOff} size={30}/></span><h2>القسم ده مش متاح دلوقتي</h2><p>ارجع للرئيسية وشوف باقي خدماتنا، أو كلمنا واتساب واسألنا عن اللي محتاجه.</p><a className="btn" href="#/">رجوع للرئيسية</a></div>
+   :<><div className="category-tools">
+      <label className="category-search"><Icon d={ICONS.search} size={21}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={meta.search}/>{query&&<button type="button" onClick={()=>setQuery('')} aria-label="مسح البحث"><Icon d={ICONS.x} size={18}/></button>}</label>
+      <label className="category-sort"><span>الترتيب</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="order">الأقرب لطلبك</option><option value="price-low">السعر: من الأقل</option><option value="price-high">السعر: من الأعلى</option><option value="name">الاسم</option></select></label>
+     </div>
+     <div className="category-filters" role="tablist" aria-label="فلترة العناصر">
+      {[['all','الكل'],['priced','بسعر واضح'],['badge','عروض ومميز'],['image','بصور']].map(([value,label])=><button key={value} role="tab" aria-selected={filter===value} className={filter===value?'selected':''} onClick={()=>setFilter(value)}>{label}</button>)}
+      <span className="category-result">{visible.length} نتيجة</span>
+     </div>
+     {visible.length?<div className="grid category-grid">{visible.map((item,i)=><Card key={item._id} item={item} index={i} reveal={false}/>)}</div>
+     :<div className="category-empty"><span className="category-empty-icon"><Icon d={ICONS.search} size={30}/></span><h2>ملقيناش حاجة مطابقة</h2><p>جرب كلمة تانية أو امسح الفلترة، ولو محتاج حاجة معينة كلمنا واتساب.</p><div className="category-empty-actions"><button className="btn admin-secondary" onClick={()=>{setQuery('');setFilter('all');}}>مسح البحث والفلترة</button><a className="btn" href={waLink(`السلام عليكم، بدور على حاجة في قسم ${meta.kicker}`)} target="_blank" rel="noreferrer">اسأل واتساب</a></div></div>}
+    </>}
+  </div></section>
+ </main>{footer}</>;
 }
 
 const MAX_SOURCE_IMAGE_BYTES=15*1024*1024;
@@ -386,7 +430,15 @@ export default function App() {
     return () => io.disconnect();
   }, [items, route, settings]);
 
+  useEffect(() => {
+    if (route.startsWith('#/')) window.scrollTo({top:0,behavior:'instant'});
+    else if (['#why','#contact','#services','#accessories','#phones'].includes(route)) {
+      requestAnimationFrame(() => document.getElementById(route.slice(1))?.scrollIntoView());
+    }
+  }, [route]);
+
   if (route.startsWith('#admin')) return <Admin />;
+  const categoryType = Object.entries(CATEGORIES).find(([,meta]) => route === `#/${meta.route}`)?.[0];
 
   const by = (type) => items.filter((i) => i.type === type);
   const showAccessories = settings?.accessoriesEnabled === true;
@@ -398,19 +450,39 @@ export default function App() {
     'قطع غيار عالية الجودة',
   ];
 
-  return (
-    <>
+  const header = (
       <header className="header">
         <div className="container header-in">
           <a className="brand" href="#/" aria-label="عطلان فون | Atlan Phone"><Logo className="logo-navbar"/></a>
-          <nav><a href="#services">الصيانة</a>{showAccessories&&<a href="#accessories">الإكسسوارات</a>}{showPhones&&<a href="#phones">تليفونات للبيع</a>}<a href="#why">ليه إحنا؟</a><a href="#contact">تواصل</a></nav>
+          <nav><a href="#/services">الصيانة</a>{showAccessories&&<a href="#/accessories">الإكسسوارات</a>}{showPhones&&<a href="#/phones">تليفونات للبيع</a>}<a href="#why">ليه إحنا؟</a><a href="#contact">تواصل</a></nav>
           <div className="header-actions">
             <a className="header-phone" href={`tel:+${PHONES[0].international}`}><Icon d={ICONS.phone} size={16}/><span dir="ltr">{PHONES[0].local}</span></a>
             <a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">صلّح موبايلك</a>
           </div>
         </div>
       </header>
+  );
+  const footer = (
+    <>
+      <footer className="footer"><div className="container footer-grid">
+        <div className="footer-brand"><Logo className="logo-footer" tone="light"/><p>عطلان فون | Atlan Phone</p><span>{OWNER_NAME}</span></div>
+        <div><h4>خدماتنا</h4><a href="#/services">صيانة أعطال الهواتف</a>{showAccessories&&<a href="#/accessories">إكسسوارات</a>}{showPhones&&<a href="#/phones">تليفونات للبيع</a>}</div>
+        <div><h4>تواصل معانا</h4><p className="footer-line"><Icon d={ICONS.pin} size={17}/>{SHOP_ADDRESS}</p>{PHONES.map(p=><a key={p.local} href={`tel:+${p.international}`}><span dir="ltr">{p.local}</span></a>)}</div>
+        <div><h4>ابدأ دلوقتي</h4><p>ابعت العطل واتساب وخد الحل والسعر.</p><a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">ابعت واتساب</a></div>
+      </div>
+      <div className="container footer-bottom"><span>© عطلان فون — موبايلك عطلان؟ هنرجعهولك شغال.</span><a href="#admin">لوحة التحكم</a></div>
+      </footer>
 
+      <div className="mobile-cta">
+        <a href={`tel:+${PHONES[0].international}`}><Icon d={ICONS.phone} size={18}/> اتصال</a>
+        <a className="mobile-wa" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer"><Icon d={ICONS.chat} size={18}/> واتساب</a>
+      </div>
+    </>
+  );
+  if (categoryType) return <CategoryPage type={categoryType} items={by(categoryType)} enabled={categoryType==='service'||(categoryType==='accessory'?showAccessories:showPhones)} settingsReady={settings!==null} header={header} footer={footer} />;
+  return (
+    <>
+      {header}
       <main>
         <section className="hero">
           <div className="hero-glow glow-a"/><div className="hero-glow glow-b"/><div className="hero-grid-bg"/>
@@ -451,9 +523,9 @@ export default function App() {
           </div>
         </div></section>
 
-        <Section id="services" kicker="خدمات الصيانة" title="أي عطل… له حل عندنا" sub="من الشاشة المكسورة لأعطال البوردة، بنشخص صح ونصلح بقطع غيار عالية الجودة — وبنقولك التكلفة قبل ما نبدأ." items={by('service')} />
-        {showAccessories&&<Section id="accessories" kicker="الإكسسوارات" title="حماية وشياكة لموبايلك" sub="كفرات واسكرينات وشواحن وكابلات تخلي موبايلك يعيش أطول ويبان أحلى." items={by('accessory')} tone="section-alt" />}
-        {showPhones&&<Section id="phones" kicker="تليفونات للبيع" title="جاهز لتليفون جديد؟" sub="تليفونات متاحة للبيع بحالة ممتازة وأسعار على قد الإيد — اسأل عن المتاح دلوقتي." items={by('phone')} />}
+        <Section id="services" kicker="خدمات الصيانة" title="أي عطل… له حل عندنا" sub="من الشاشة المكسورة لأعطال البوردة، بنشخص صح ونصلح بقطع غيار عالية الجودة — وبنقولك التكلفة قبل ما نبدأ." items={by('service')} allHref="#/services" allLabel="شوف كل الخدمات" />
+        {showAccessories&&<Section id="accessories" kicker="الإكسسوارات" title="حماية وشياكة لموبايلك" sub="كفرات واسكرينات وشواحن وكابلات تخلي موبايلك يعيش أطول ويبان أحلى." items={by('accessory')} tone="section-alt" allHref="#/accessories" allLabel="شوف كل الإكسسوارات" />}
+        {showPhones&&<Section id="phones" kicker="تليفونات للبيع" title="جاهز لتليفون جديد؟" sub="تليفونات متاحة للبيع بحالة ممتازة وأسعار على قد الإيد — اسأل عن المتاح دلوقتي." items={by('phone')} allHref="#/phones" allLabel="شوف كل التليفونات" />}
 
         <section className="why" id="why"><div className="container why-in">
           <div className="reveal">
@@ -475,20 +547,7 @@ export default function App() {
           <ContactButtons className="contact-buttons-center" />
         </div></div></section>
       </main>
-
-      <footer className="footer"><div className="container footer-grid">
-        <div className="footer-brand"><Logo className="logo-footer" tone="light"/><p>عطلان فون | Atlan Phone</p><span>{OWNER_NAME}</span></div>
-        <div><h4>خدماتنا</h4><a href="#services">صيانة أعطال الهواتف</a>{showAccessories&&<a href="#accessories">إكسسوارات</a>}{showPhones&&<a href="#phones">تليفونات للبيع</a>}</div>
-        <div><h4>تواصل معانا</h4><p className="footer-line"><Icon d={ICONS.pin} size={17}/>{SHOP_ADDRESS}</p>{PHONES.map(p=><a key={p.local} href={`tel:+${p.international}`}><span dir="ltr">{p.local}</span></a>)}</div>
-        <div><h4>ابدأ دلوقتي</h4><p>ابعت العطل واتساب وخد الحل والسعر.</p><a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">ابعت واتساب</a></div>
-      </div>
-      <div className="container footer-bottom"><span>© عطلان فون — موبايلك عطلان؟ هنرجعهولك شغال.</span><a href="#admin">لوحة التحكم</a></div>
-      </footer>
-
-      <div className="mobile-cta">
-        <a href={`tel:+${PHONES[0].international}`}><Icon d={ICONS.phone} size={18}/> اتصال</a>
-        <a className="mobile-wa" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer"><Icon d={ICONS.chat} size={18}/> واتساب</a>
-      </div>
+      {footer}
     </>
   );
 }
