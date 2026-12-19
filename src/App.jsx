@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const OWNER_NAME = 'Mohamed Ismail';
 const SHOP_ADDRESS = 'وسط البلد – شارع عبد العزيز';
@@ -13,7 +13,7 @@ const waLink = (text, number = WHATSAPP) =>
 
 
 const Icon=({d,size=20})=>(<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>);
-const ICONS={phone:'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z',chat:'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',pin:'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',check:'M20 6 9 17l-5-5',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',zap:'M13 2 3 14h9l-1 8 10-12h-9l1-8z',tool:'M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z',arrow:'M19 12H5 M12 19l-7-7 7-7',star:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3',plus:'M12 5v14 M5 12h14',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',eyeOff:'M9.9 4.24A9.5 9.5 0 0 1 12 4c6.5 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68 M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.39-1.61 M2 2l20 20 M9.88 9.88a3 3 0 1 0 4.24 4.24',lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',edit:'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z',trash:'M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v6 M14 11v6',x:'M18 6 6 18 M6 6l12 12',layers:'M12 2 2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5'};
+const ICONS={phone:'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z',chat:'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',pin:'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',check:'M20 6 9 17l-5-5',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',zap:'M13 2 3 14h9l-1 8 10-12h-9l1-8z',tool:'M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z',arrow:'M19 12H5 M12 19l-7-7 7-7',star:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3',plus:'M12 5v14 M5 12h14',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',eyeOff:'M9.9 4.24A9.5 9.5 0 0 1 12 4c6.5 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68 M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.39-1.61 M2 2l20 20 M9.88 9.88a3 3 0 1 0 4.24 4.24',lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',edit:'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z',trash:'M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v6 M14 11v6',x:'M18 6 6 18 M6 6l12 12',layers:'M12 2 2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5',image:'M4 5h16v14H4z M4 16l5-5 3 3 3-3 5 5 M9 9h.01',upload:'M12 16V4 M7 9l5-5 5 5 M5 20h14'};
 function Logo({className='',tone='navy'}){
  return <svg className={`logo-svg logo-${tone} ${className}`} viewBox="0 0 400 144" role="img" aria-label="عطلان فون | Atlan Phone" xmlns="http://www.w3.org/2000/svg">
   <title>عطلان فون | Atlan Phone</title>
@@ -74,6 +74,58 @@ function Section({id,kicker,title,sub,items,tone=''}){
  </div></section>;
 }
 
+const MAX_SOURCE_IMAGE_BYTES=15*1024*1024;
+const MAX_STORED_IMAGE_BYTES=350*1024;
+const formatBytes=(bytes)=>bytes<1024?`${bytes} بايت`:bytes<1024*1024?`${Math.round(bytes/1024)} كيلوبايت`:`${(bytes/1024/1024).toFixed(1)} ميجا`;
+async function decodeImage(file){
+  if('createImageBitmap' in window){
+    try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch{/* جرّب الطريقة التانية */}
+  }
+  const url=URL.createObjectURL(file);
+  try{
+    return await new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onload=()=>resolve(img);
+      img.onerror=()=>reject(new Error('معرفناش نقرأ الصورة دي، جرّب JPG أو PNG أو WebP'));
+      img.src=url;
+    });
+  }finally{URL.revokeObjectURL(url);}
+}
+async function compressImage(file){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('اختار صورة JPG أو PNG أو WebP بس');
+  if(file.size>MAX_SOURCE_IMAGE_BYTES) throw new Error(`الصورة كبيرة أوي (${formatBytes(file.size)})، الحد الأقصى قبل الضغط 15 ميجا`);
+  const source=await decodeImage(file);
+  const sourceWidth=source.naturalWidth||source.width;
+  const sourceHeight=source.naturalHeight||source.height;
+  if(!sourceWidth||!sourceHeight) throw new Error('معرفناش نقرأ أبعاد الصورة، جرّب صورة تانية');
+  let maxSide=1200;
+  let quality=.82;
+  let blob=null;
+  for(let attempt=0;attempt<10;attempt++){
+    const scale=Math.min(1,maxSide/Math.max(sourceWidth,sourceHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(sourceWidth*scale));
+    canvas.height=Math.max(1,Math.round(sourceHeight*scale));
+    const ctx=canvas.getContext('2d');
+    if(!ctx) throw new Error('المتصفح معرفش يجهز الصورة، جرّب متصفح تاني');
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+    if(!blob) throw new Error('معرفناش نضغط الصورة، جرّب صورة تانية');
+    if(blob.size<=MAX_STORED_IMAGE_BYTES) break;
+    if(quality>.48) quality-=.09;
+    else {maxSide=Math.round(maxSide*.78);quality=.72;}
+  }
+  source.close?.();
+  if(!blob||blob.size>MAX_STORED_IMAGE_BYTES) throw new Error('الصورة لسه كبيرة بعد الضغط، اختار صورة أصغر');
+  const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('معرفناش نقرأ الصورة بعد ضغطها'));
+    reader.readAsDataURL(blob);
+  });
+  return {dataUrl,size:blob.size,width:Math.min(sourceWidth,1200),name:file.name};
+}
+
 const EMPTY_FORM={type:'service',title:'',description:'',price:'',image:'',badge:'',active:true,sort:0};
 function Admin(){
  const [token,setToken]=useState(()=>sessionStorage.getItem('atlan-admin-token')||'');
@@ -85,6 +137,7 @@ function Admin(){
  const [submitting,setSubmitting]=useState(false); const [savingSection,setSavingSection]=useState('');
  const [busyId,setBusyId]=useState(''); const [query,setQuery]=useState(''); const [filter,setFilter]=useState('all');
  const [deleteItem,setDeleteItem]=useState(null);
+ const [pendingImage,setPendingImage]=useState(null); const [imageProcessing,setImageProcessing]=useState(false); const [imageError,setImageError]=useState(''); const imageInputRef=useRef(null);
  const headers=useMemo(()=>({'Content-Type':'application/json',Authorization:`Bearer ${token}`}),[token]);
  const say=(msg)=>{setNotice(msg);window.clearTimeout(window.__atlanNotice);window.__atlanNotice=window.setTimeout(()=>setNotice(''),3200);};
  const logout=()=>{sessionStorage.removeItem('atlan-admin-token');setToken('');setItems([]);setSettings(null);};
@@ -108,9 +161,27 @@ function Admin(){
    if(!res.ok)throw new Error((await res.json()).error||'معرفناش نحفظ الإعداد');
    setSettings(await res.json());say(value?'القسم بقى ظاهر في الموقع':'القسم اتخفى من الموقع كله');}
    catch(e){setSettings(prev);setError(e.message);}finally{setSavingSection('');}}
- const resetForm=()=>{setForm(EMPTY_FORM);setEditingId(null);};
+ const resetForm=()=>{setForm(EMPTY_FORM);setEditingId(null);setPendingImage(null);setImageError('');if(imageInputRef.current)imageInputRef.current.value='';};
+ async function chooseImage(file){
+   if(!file)return;
+   setImageError('');setImageProcessing(true);
+   try{
+     const image=await compressImage(file);
+     setPendingImage(image);
+     say(`الصورة جاهزة بعد الضغط (${formatBytes(image.size)})`);
+   }catch(e){setImageError(e.message||'معرفناش نجهز الصورة');}
+   finally{setImageProcessing(false);if(imageInputRef.current)imageInputRef.current.value='';}
+ }
+ function removeImage(){setPendingImage(null);setImageError('');setForm(current=>({...current,image:''}));if(imageInputRef.current)imageInputRef.current.value='';}
  async function submit(e){e.preventDefault();if(submitting)return;setError('');setSubmitting(true);
-   try{const res=await fetch(editingId?`/api/admin/items/${editingId}`:'/api/admin/items',{method:editingId?'PUT':'POST',headers,body:JSON.stringify(form)});
+   try{let payload=form;
+   if(pendingImage){
+     const uploadRes=await fetch('/api/admin/images',{method:'POST',headers,body:JSON.stringify({dataUrl:pendingImage.dataUrl})});
+     const uploadData=await uploadRes.json().catch(()=>({}));
+     if(!uploadRes.ok)throw new Error(uploadData.error||'معرفناش نرفع الصورة');
+     payload={...form,image:uploadData.url};
+   }
+   const res=await fetch(editingId?`/api/admin/items/${editingId}`:'/api/admin/items',{method:editingId?'PUT':'POST',headers,body:JSON.stringify(payload)});
    if(!res.ok)throw new Error((await res.json()).error||'حصلت مشكلة');
    say(editingId?'اتحفظ التعديل بنجاح':'اتضاف العنصر بنجاح');resetForm();await load(false);}
    catch(err){setError(err.message);}finally{setSubmitting(false);}}
@@ -119,7 +190,7 @@ function Admin(){
    if(!res.ok)throw new Error((await res.json()).error||'معرفناش نحذف العنصر');
    if(editingId===deleteItem._id)resetForm();setDeleteItem(null);say('اتحذف العنصر');await load(false);}
    catch(e){setError(e.message);}finally{setBusyId('');}}
- const startEdit=(item)=>{setEditingId(item._id);setForm({...EMPTY_FORM,...item,price:item.price??''});setError('');
+ const startEdit=(item)=>{setEditingId(item._id);setForm({...EMPTY_FORM,...item,price:item.price??''});setPendingImage(null);setImageError('');if(imageInputRef.current)imageInputRef.current.value='';setError('');
    document.getElementById('admin-form-card')?.scrollIntoView({behavior:'smooth',block:'start'});};
  const counts=useMemo(()=>({all:items.length,service:items.filter(i=>i.type==='service').length,accessory:items.filter(i=>i.type==='accessory').length,phone:items.filter(i=>i.type==='phone').length,hidden:items.filter(i=>!i.active).length}),[items]);
  const visible=useMemo(()=>items.filter(i=>(filter==='all'||i.type===filter)&&(`${i.title} ${i.description||''} ${i.badge||''}`.includes(query.trim()))),[items,filter,query]);
@@ -202,15 +273,32 @@ function Admin(){
           <input type="number" min="0" inputMode="numeric" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="فاضي = اسأل عن السعر"/></label>
         <label className="field">شارة
           <input value={form.badge} onChange={e=>setForm({...form,badge:e.target.value})} placeholder="مثال: الأكثر طلبًا"/></label>
-        <label className="field">رابط صورة
-          <input type="url" dir="ltr" value={form.image} onChange={e=>setForm({...form,image:e.target.value})} placeholder="https://…"/></label>
+        <div className="field field-wide image-field">
+          <span>صورة العنصر</span>
+          <input ref={imageInputRef} className="image-file-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>chooseImage(e.target.files?.[0])}/>
+          {(pendingImage||form.image)?<div className="image-preview">
+            <img src={pendingImage?.dataUrl||form.image} alt="معاينة صورة العنصر"/>
+            <div className="image-preview-info">
+              <strong>{pendingImage?'صورة جديدة جاهزة للحفظ':'الصورة الحالية'}</strong>
+              <small>{pendingImage?`${pendingImage.name} · ${formatBytes(pendingImage.size)} بعد الضغط`:'تقدر تغيّرها أو تحذفها'}</small>
+              <div className="image-preview-actions">
+                <button type="button" className="admin-secondary" onClick={()=>imageInputRef.current?.click()} disabled={imageProcessing}><Icon d={ICONS.upload} size={18}/> تغيير الصورة</button>
+                <button type="button" className="image-remove" onClick={removeImage} disabled={imageProcessing}><Icon d={ICONS.trash} size={18}/> حذف</button>
+              </div>
+            </div>
+          </div>:<button type="button" className="image-upload" onClick={()=>imageInputRef.current?.click()} disabled={imageProcessing}>
+            {imageProcessing?<><span className="spinner dark"/> جاري تجهيز الصورة…</>:<><span className="image-upload-icon"><Icon d={ICONS.image} size={30}/></span><strong>ارفع صورة من الجهاز</strong><small>JPG أو PNG أو WebP · هنضغطها تلقائيًا لحد 350 كيلوبايت</small></>}
+          </button>}
+          {imageProcessing&&(pendingImage||form.image)&&<p className="image-status"><span className="spinner dark"/> جاري تجهيز الصورة الجديدة…</p>}
+          {imageError&&<p className="image-error" role="alert">{imageError}</p>}
+        </div>
         <label className="field">الترتيب
           <input type="number" inputMode="numeric" value={form.sort} onChange={e=>setForm({...form,sort:e.target.value})}/></label>
         <button type="button" className={`visibility-toggle ${form.active?'on':''}`} onClick={()=>setForm({...form,active:!form.active})} aria-pressed={form.active}>
           <span className="mini-switch"><i/></span><span><strong>{form.active?'ظاهر في الموقع':'مخفي من الموقع'}</strong><small>اضغط للتبديل</small></span>
         </button>
         <div className="admin-form-actions">
-          <button className="btn admin-primary" type="submit" disabled={submitting||!form.title.trim()}>
+          <button className="btn admin-primary" type="submit" disabled={submitting||imageProcessing||!form.title.trim()}>
             {submitting?<><span className="spinner"/> جاري الحفظ…</>:editingId?'حفظ التعديل':'إضافة العنصر'}</button>
           {editingId&&<button className="btn admin-secondary" type="button" onClick={resetForm}>إلغاء التعديل</button>}
         </div>

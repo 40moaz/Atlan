@@ -36,6 +36,24 @@ const itemSchema = new mongoose.Schema(
 );
 const Item = mongoose.models.Item || mongoose.model('Item', itemSchema);
 
+/* صور مرفوعة من لوحة التحكم: بتتضغط في المتصفح وتتحفظ في MongoDB نفسها،
+   فمش محتاجة أي خدمة تخزين خارجية على Vercel. */
+const imageSchema = new mongoose.Schema(
+  {
+    data: { type: Buffer, required: true },
+    contentType: { type: String, enum: ['image/webp', 'image/jpeg', 'image/png'], required: true },
+    size: { type: Number, required: true },
+  },
+  { timestamps: true }
+);
+const UploadedImage = mongoose.models.UploadedImage || mongoose.model('UploadedImage', imageSchema);
+const MAX_IMAGE_BYTES = 450 * 1024;
+const uploadedImageId = (value) => String(value || '').match(/^\/api\/images\/([a-f0-9]{24})$/i)?.[1] || null;
+async function deleteUploadedImage(value) {
+  const id = uploadedImageId(value);
+  if (id) await UploadedImage.findByIdAndDelete(id).catch(() => {});
+}
+
 /* إعدادات الموقع: إظهار/إخفاء قسمي الإكسسوارات وتليفونات للبيع من لوحة التحكم */
 const settingsSchema = new mongoose.Schema(
   {
@@ -136,6 +154,44 @@ app.get('/api/items', async (req, res) => {
   }
 });
 
+app.get('/api/images/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'الصورة مش موجودة' });
+    await connectDB();
+    const image = await UploadedImage.findById(req.params.id).lean();
+    if (!image) return res.status(404).json({ error: 'الصورة مش موجودة' });
+    res.set({
+      'Content-Type': image.contentType,
+      'Content-Length': image.size,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+    });
+    res.send(image.data.buffer ? Buffer.from(image.data.buffer) : image.data);
+  } catch {
+    res.status(500).json({ error: 'حصلت مشكلة في جلب الصورة' });
+  }
+});
+
+app.post('/api/admin/images', requireAdmin, async (req, res) => {
+  try {
+    const match = String(req.body?.dataUrl || '').match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return res.status(400).json({ error: 'الصورة مش صالحة، اختار JPG أو PNG أو WebP' });
+    const data = Buffer.from(match[2], 'base64');
+    if (!data.length) return res.status(400).json({ error: 'الصورة فاضية، اختار صورة تانية' });
+    if (data.length > MAX_IMAGE_BYTES) return res.status(413).json({ error: 'الصورة كبيرة، الحد الأقصى بعد الضغط 450 كيلوبايت' });
+    const signatures = {
+      'image/jpeg': data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff,
+      'image/png': data.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+      'image/webp': data.subarray(0, 4).toString() === 'RIFF' && data.subarray(8, 12).toString() === 'WEBP',
+    };
+    if (!signatures[match[1]]) return res.status(400).json({ error: 'ملف الصورة مش سليم، جرّب صورة تانية' });
+    await connectDB();
+    const image = await UploadedImage.create({ data, contentType: match[1], size: data.length });
+    res.status(201).json({ url: `/api/images/${image._id}`, size: image.size });
+  } catch {
+    res.status(500).json({ error: 'معرفناش نرفع الصورة، جرّب تاني' });
+  }
+});
+
 app.post('/api/admin/login', (req, res) => {
   if (!process.env.ADMIN_PASSWORD) return res.status(500).json({ error: 'ADMIN_PASSWORD مش متظبطة في متغيرات البيئة' });
   if (req.body?.password !== process.env.ADMIN_PASSWORD) return res.status(401).json({ error: 'كلمة المرور غلط' });
@@ -179,12 +235,21 @@ app.get('/api/admin/items', requireAdmin, async (req, res) => {
   }
 });
 
+const cleanImage = (value) => {
+  const image = String(value || '').trim();
+  if (!image || uploadedImageId(image)) return image;
+  try {
+    const url = new URL(image);
+    if (['http:', 'https:'].includes(url.protocol) && image.length <= 2048) return image;
+  } catch { /* رابط قديم غير صالح */ }
+  throw new Error('INVALID_IMAGE');
+};
 const clean = (body) => ({
   type: ['service', 'accessory', 'phone'].includes(body.type) ? body.type : 'service',
   title: String(body.title || '').trim(),
   description: String(body.description || '').trim(),
   price: body.price === '' || body.price == null ? null : Number(body.price),
-  image: String(body.image || '').trim(),
+  image: cleanImage(body.image),
   badge: String(body.badge || '').trim(),
   active: body.active !== false,
   sort: Number(body.sort) || 0,
@@ -196,7 +261,8 @@ app.post('/api/admin/items', requireAdmin, async (req, res) => {
     const data = clean(req.body || {});
     if (!data.title) return res.status(400).json({ error: 'الاسم مطلوب' });
     res.status(201).json(await Item.create(data));
-  } catch {
+  } catch (err) {
+    if (err.message === 'INVALID_IMAGE') return res.status(400).json({ error: 'الصورة مش صالحة، ارفع صورة من الجهاز' });
     res.status(500).json({ error: 'معرفناش نضيف العنصر' });
   }
 });
@@ -206,10 +272,13 @@ app.put('/api/admin/items/:id', requireAdmin, async (req, res) => {
     await connectDB();
     const data = clean(req.body || {});
     if (!data.title) return res.status(400).json({ error: 'الاسم مطلوب' });
+    const previous = await Item.findById(req.params.id).select('image').lean();
+    if (!previous) return res.status(404).json({ error: 'العنصر مش موجود' });
     const item = await Item.findByIdAndUpdate(req.params.id, data, { new: true });
-    if (!item) return res.status(404).json({ error: 'العنصر مش موجود' });
+    if (previous.image && previous.image !== data.image) await deleteUploadedImage(previous.image);
     res.json(item);
-  } catch {
+  } catch (err) {
+    if (err.message === 'INVALID_IMAGE') return res.status(400).json({ error: 'الصورة مش صالحة، ارفع صورة من الجهاز' });
     res.status(500).json({ error: 'معرفناش نعدل العنصر' });
   }
 });
@@ -217,7 +286,8 @@ app.put('/api/admin/items/:id', requireAdmin, async (req, res) => {
 app.delete('/api/admin/items/:id', requireAdmin, async (req, res) => {
   try {
     await connectDB();
-    await Item.findByIdAndDelete(req.params.id);
+    const item = await Item.findByIdAndDelete(req.params.id);
+    if (item?.image) await deleteUploadedImage(item.image);
     res.json({ ok: true });
   } catch {
     res.status(500).json({ error: 'معرفناش نحذف العنصر' });
