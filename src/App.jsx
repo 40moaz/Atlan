@@ -59,6 +59,8 @@ function Admin() {
   const [error, setError] = useState('');
   const [form, setForm] = useState({ type: 'service', title: '', description: '', price: '', image: '', badge: '', active: true, sort: 0 });
   const [editingId, setEditingId] = useState(null);
+  const [settings, setSettings] = useState(null);
+  const [savingSection, setSavingSection] = useState('');
 
   const headers = useMemo(
     () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }),
@@ -66,9 +68,35 @@ function Admin() {
   );
 
   async function load() {
-    const res = await fetch('/api/admin/items', { headers });
-    if (!res.ok) throw new Error((await res.json()).error || 'حصلت مشكلة');
-    setItems(await res.json());
+    const [itemsRes, settingsRes] = await Promise.all([
+      fetch('/api/admin/items', { headers }),
+      fetch('/api/admin/settings', { headers }),
+    ]);
+    if (!itemsRes.ok) throw new Error((await itemsRes.json()).error || 'حصلت مشكلة');
+    setItems(await itemsRes.json());
+    if (settingsRes.ok) setSettings(await settingsRes.json());
+  }
+
+  async function toggleSection(key, value) {
+    if (!settings || savingSection) return;
+    const previous = settings;
+    setSettings({ ...settings, [key]: value });
+    setSavingSection(key);
+    setError('');
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ [key]: value }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || 'معرفناش نحفظ الإعداد');
+      setSettings(await res.json());
+    } catch (e) {
+      setSettings(previous);
+      setError(e.message);
+    } finally {
+      setSavingSection('');
+    }
   }
 
   useEffect(() => {
@@ -135,6 +163,34 @@ function Admin() {
           </button>
         </div>
       </div>
+
+      <section className="admin-form section-toggles">
+        <h2>أقسام الموقع</h2>
+        <p className="muted">اقفل أي قسم وهيختفي من الموقع كله: النافبار والصفحة والفوتر وكل الروابط. افتحه تاني هيرجع زي ما كان.</p>
+        {[
+          ['accessoriesEnabled', 'قسم الإكسسوارات'],
+          ['phonesEnabled', 'قسم تليفونات للبيع'],
+        ].map(([key, label]) => (
+          <div className="toggle-row" key={key}>
+            <div>
+              <strong>{label}</strong>
+              <span className="muted">{!settings ? 'جاري التحميل…' : settings[key] ? 'ظاهر في الموقع' : 'مخفي من الموقع كله'}</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!!settings?.[key]}
+              aria-label={label}
+              className={`toggle-switch ${settings?.[key] ? 'on' : ''}`}
+              disabled={!settings || savingSection === key}
+              onClick={() => toggleSection(key, !settings[key])}
+            >
+              <span />
+            </button>
+          </div>
+        ))}
+        {error && <p className="error">{error}</p>}
+      </section>
 
       <form className="admin-form" onSubmit={submit}>
         <h2>{editingId ? 'تعديل عنصر' : 'إضافة خدمة / منتج'}</h2>
@@ -222,6 +278,7 @@ function Admin() {
 
 export default function App() {
   const [items, setItems] = useState(FALLBACK);
+  const [settings, setSettings] = useState(null); // null = لسه بنحمل، عشان القسم المقفول ميظهرش لحظة
   const [route, setRoute] = useState(() => window.location.hash);
 
   useEffect(() => {
@@ -237,6 +294,13 @@ export default function App() {
         if (Array.isArray(data) && data.length) setItems(data);
       })
       .catch(() => {}); // لو الـ API لسه مش مربوط، البيانات الافتراضية شغالة
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => setSettings({
+        accessoriesEnabled: data.accessoriesEnabled !== false,
+        phonesEnabled: data.phonesEnabled !== false,
+      }))
+      .catch(() => setSettings({ accessoriesEnabled: true, phonesEnabled: true }));
   }, []);
 
   useEffect(() => {
@@ -244,18 +308,26 @@ export default function App() {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [items, route]);
+  }, [items, route, settings]);
 
   if (route.startsWith('#admin')) return <Admin />;
 
   const by = (type) => items.filter((i) => i.type === type);
+  const showAccessories = settings?.accessoriesEnabled === true;
+  const showPhones = settings?.phonesEnabled === true;
+  const marqueeItems = [
+    'تغيير شاشات', 'بطاريات', 'سوكت شحن', 'أعطال بوردة',
+    ...(showAccessories ? ['إكسسوارات'] : []),
+    ...(showPhones ? ['تليفونات للبيع'] : []),
+    'قطع غيار عالية الجودة',
+  ];
 
   return (
     <>
       <header className="header">
         <div className="container header-in">
           <a className="brand" href="#/"><img src={LOGO_DATA_URI} alt="عطلان فون | Atlan Phone" /></a>
-          <nav><a href="#services">الصيانة</a><a href="#accessories">الإكسسوارات</a><a href="#phones">تليفونات للبيع</a><a href="#why">ليه إحنا؟</a><a href="#contact">تواصل</a></nav>
+          <nav><a href="#services">الصيانة</a>{showAccessories&&<a href="#accessories">الإكسسوارات</a>}{showPhones&&<a href="#phones">تليفونات للبيع</a>}<a href="#why">ليه إحنا؟</a><a href="#contact">تواصل</a></nav>
           <div className="header-actions">
             <a className="header-phone" href={`tel:+${PHONES[0].international}`}><Icon d={ICONS.phone} size={16}/><span dir="ltr">{PHONES[0].local}</span></a>
             <a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">صلّح موبايلك</a>
@@ -293,7 +365,7 @@ export default function App() {
               <div className="float-card fc-b"><Icon d={ICONS.shield}/><div><strong>قطع غيار</strong><small>عالية الجودة</small></div></div>
             </div>
           </div>
-          <div className="marquee" aria-hidden="true"><div className="marquee-track">{Array.from({length:2}).map((_,k)=><span key={k}>تغيير شاشات ✦ بطاريات ✦ سوكت شحن ✦ أعطال بوردة ✦ إكسسوارات ✦ تليفونات للبيع ✦ قطع غيار عالية الجودة ✦&nbsp;</span>)}</div></div>
+          <div className="marquee" aria-hidden="true"><div className="marquee-track">{Array.from({length:2}).map((_,k)=><span key={k}>{marqueeItems.join(' ✦ ')} ✦&nbsp;</span>)}</div></div>
         </section>
 
         <section className="steps"><div className="container">
@@ -304,8 +376,8 @@ export default function App() {
         </div></section>
 
         <Section id="services" kicker="خدمات الصيانة" title="أي عطل… له حل عندنا" sub="من الشاشة المكسورة لأعطال البوردة، بنشخص صح ونصلح بقطع غيار عالية الجودة — وبنقولك التكلفة قبل ما نبدأ." items={by('service')} />
-        <Section id="accessories" kicker="الإكسسوارات" title="حماية وشياكة لموبايلك" sub="كفرات واسكرينات وشواحن وكابلات تخلي موبايلك يعيش أطول ويبان أحلى." items={by('accessory')} tone="section-alt" />
-        <Section id="phones" kicker="تليفونات للبيع" title="جاهز لتليفون جديد؟" sub="تليفونات متاحة للبيع بحالة ممتازة وأسعار على قد الإيد — اسأل عن المتاح دلوقتي." items={by('phone')} />
+        {showAccessories&&<Section id="accessories" kicker="الإكسسوارات" title="حماية وشياكة لموبايلك" sub="كفرات واسكرينات وشواحن وكابلات تخلي موبايلك يعيش أطول ويبان أحلى." items={by('accessory')} tone="section-alt" />}
+        {showPhones&&<Section id="phones" kicker="تليفونات للبيع" title="جاهز لتليفون جديد؟" sub="تليفونات متاحة للبيع بحالة ممتازة وأسعار على قد الإيد — اسأل عن المتاح دلوقتي." items={by('phone')} />}
 
         <section className="why" id="why"><div className="container why-in">
           <div className="reveal">
@@ -330,7 +402,7 @@ export default function App() {
 
       <footer className="footer"><div className="container footer-grid">
         <div className="footer-brand"><img src={LOGO_DATA_URI} alt="عطلان فون"/><p>عطلان فون | Atlan Phone</p><span>{OWNER_NAME}</span></div>
-        <div><h4>خدماتنا</h4><a href="#services">صيانة أعطال الهواتف</a><a href="#accessories">إكسسوارات</a><a href="#phones">تليفونات للبيع</a></div>
+        <div><h4>خدماتنا</h4><a href="#services">صيانة أعطال الهواتف</a>{showAccessories&&<a href="#accessories">إكسسوارات</a>}{showPhones&&<a href="#phones">تليفونات للبيع</a>}</div>
         <div><h4>تواصل معانا</h4><p className="footer-line"><Icon d={ICONS.pin} size={17}/>{SHOP_ADDRESS}</p>{PHONES.map(p=><a key={p.local} href={`tel:+${p.international}`}><span dir="ltr">{p.local}</span></a>)}</div>
         <div><h4>ابدأ دلوقتي</h4><p>ابعت العطل واتساب وخد الحل والسعر.</p><a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">ابعت واتساب</a></div>
       </div>

@@ -36,6 +36,26 @@ const itemSchema = new mongoose.Schema(
 );
 const Item = mongoose.models.Item || mongoose.model('Item', itemSchema);
 
+/* إعدادات الموقع: إظهار/إخفاء قسمي الإكسسوارات وتليفونات للبيع من لوحة التحكم */
+const settingsSchema = new mongoose.Schema(
+  {
+    key: { type: String, default: 'site', unique: true },
+    accessoriesEnabled: { type: Boolean, default: true },
+    phonesEnabled: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+const Settings = mongoose.models.Settings || mongoose.model('Settings', settingsSchema);
+
+async function getSettings() {
+  const doc = await Settings.findOneAndUpdate(
+    { key: 'site' },
+    { $setOnInsert: { key: 'site', accessoriesEnabled: true, phonesEnabled: true } },
+    { upsert: true, new: true }
+  );
+  return { accessoriesEnabled: doc.accessoriesEnabled !== false, phonesEnabled: doc.phonesEnabled !== false };
+}
+
 /* بيانات بداية قابلة للتعديل من لوحة التحكم — من غير أسعار مخترعة */
 const SEED = [
   { type: 'service', title: 'تغيير شاشات', description: 'شاشتك اتكسرت أو اللمس وقف؟ بنركب شاشة وقطع غيار عالية الجودة ونختبرها قدامك قبل ما تستلم.', badge: 'الأكثر طلبًا', sort: 1 },
@@ -87,11 +107,27 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+app.get('/api/settings', async (req, res) => {
+  try {
+    await connectDB();
+    res.json(await getSettings());
+  } catch (err) {
+    res.status(500).json({ error: 'حصلت مشكلة في جلب إعدادات الموقع' });
+  }
+});
+
 app.get('/api/items', async (req, res) => {
   try {
     await connectDB();
     await seedIfEmpty();
+    const settings = await getSettings();
+    const hiddenTypes = [
+      ...(!settings.accessoriesEnabled ? ['accessory'] : []),
+      ...(!settings.phonesEnabled ? ['phone'] : []),
+    ];
+    if (req.query.type && hiddenTypes.includes(req.query.type)) return res.json([]);
     const filter = { active: true };
+    if (hiddenTypes.length) filter.type = { $nin: hiddenTypes };
     if (req.query.type) filter.type = req.query.type;
     const items = await Item.find(filter).sort({ sort: 1, createdAt: 1 });
     res.json(items);
@@ -104,6 +140,33 @@ app.post('/api/admin/login', (req, res) => {
   if (!process.env.ADMIN_PASSWORD) return res.status(500).json({ error: 'ADMIN_PASSWORD مش متظبطة في متغيرات البيئة' });
   if (req.body?.password !== process.env.ADMIN_PASSWORD) return res.status(401).json({ error: 'كلمة المرور غلط' });
   res.json({ token: makeToken() });
+});
+
+app.get('/api/admin/settings', requireAdmin, async (req, res) => {
+  try {
+    await connectDB();
+    res.json(await getSettings());
+  } catch {
+    res.status(500).json({ error: 'حصلت مشكلة في جلب إعدادات الموقع' });
+  }
+});
+
+app.put('/api/admin/settings', requireAdmin, async (req, res) => {
+  try {
+    await connectDB();
+    const update = {};
+    if (typeof req.body?.accessoriesEnabled === 'boolean') update.accessoriesEnabled = req.body.accessoriesEnabled;
+    if (typeof req.body?.phonesEnabled === 'boolean') update.phonesEnabled = req.body.phonesEnabled;
+    if (!Object.keys(update).length) return res.status(400).json({ error: 'مفيش إعدادات صحيحة للحفظ' });
+    const doc = await Settings.findOneAndUpdate(
+      { key: 'site' },
+      { $set: update, $setOnInsert: { key: 'site' } },
+      { upsert: true, new: true }
+    );
+    res.json({ accessoriesEnabled: doc.accessoriesEnabled !== false, phonesEnabled: doc.phonesEnabled !== false });
+  } catch {
+    res.status(500).json({ error: 'معرفناش نحفظ إعدادات الموقع' });
+  }
 });
 
 app.get('/api/admin/items', requireAdmin, async (req, res) => {
