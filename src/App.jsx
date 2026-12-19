@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { LOGO_DATA_URI } from './logo.js';
 
 const OWNER_NAME = 'Mohamed Ismail';
 const SHOP_ADDRESS = 'وسط البلد – شارع عبد العزيز';
@@ -15,6 +14,28 @@ const waLink = (text, number = WHATSAPP) =>
 
 const Icon=({d,size=20})=>(<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>);
 const ICONS={phone:'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z',chat:'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',pin:'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',check:'M20 6 9 17l-5-5',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',zap:'M13 2 3 14h9l-1 8 10-12h-9l1-8z',tool:'M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z',arrow:'M19 12H5 M12 19l-7-7 7-7',star:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'};
+function Logo({className='',tone='navy'}){
+ return <svg className={`logo-svg logo-${tone} ${className}`} viewBox="0 0 400 144" role="img" aria-label="عطلان فون | Atlan Phone" xmlns="http://www.w3.org/2000/svg">
+  <title>عطلان فون | Atlan Phone</title>
+  {/* إطار الموبايل المفتوح من أسفل، مدمج فوق حرف العين زي الصورة الأصلية */}
+  <path className="logo-main-stroke" d="M309 82 L315 25 Q317 7 336 7 L365 7 Q384 7 383 27 L379 82 L366 70 L369 29 Q369 20 360 20 L337 20 Q328 20 327 30 L323 72 Z" fillRule="evenodd"/>
+  <path className="logo-notch" d="M341 15.5 h13"/>
+  {/* الكلمة العربية نفسها هي جسم اللوجو */}
+  <text className="logo-arabic" x="174" y="82" textAnchor="middle" direction="rtl">عطلان فون</text>
+  {/* القوس البرتقالي تحت العين */}
+  <path className="logo-accent-fill" d="M252 99 C292 108 333 96 363 66 L374 77 C340 113 292 124 252 99 Z"/>
+  {/* المفك البرتقالي وسنه الكحلي */}
+  <g transform="rotate(42 342 58)">
+    <rect className="logo-accent-fill" x="334" y="34" width="16" height="42" rx="8"/>
+    <path className="logo-screwdriver-grooves" d="M339 43 v24 M345 43 v24"/>
+    <path className="logo-main-stroke" d="M342 76 L342 104 L338 114 L346 114 L342 104"/>
+  </g>
+  {/* الاسم الإنجليزي وخطاه الجانبيان */}
+  <path className="logo-rule logo-rule-main" d="M24 128 H104"/>
+  <path className="logo-rule logo-rule-accent" d="M296 128 H376"/>
+  <text className="logo-english" x="200" y="136" textAnchor="middle" direction="ltr"><tspan className="logo-main-fill">Atlan</tspan><tspan dx="10" className="logo-accent-fill">Phone</tspan></text>
+ </svg>;
+}
 function ContactButtons({className='',message='السلام عليكم، عايز أستفسر عن صيانة موبايلي'}){
  return <div className={`contact-buttons ${className}`}>{PHONES.map(phone=><span className="contact-pair" key={phone.local}>
  <a className="btn btn-contact" href={`tel:+${phone.international}`}><Icon d={ICONS.phone} size={17}/><span className="phone-number" dir="ltr">{phone.local}</span></a>
@@ -326,7 +347,7 @@ export default function App() {
     <>
       <header className="header">
         <div className="container header-in">
-          <a className="brand" href="#/"><img src={LOGO_DATA_URI} alt="عطلان فون | Atlan Phone" /></a>
+          <a className="brand" href="#/" aria-label="عطلان فون | Atlan Phone"><Logo className="logo-navbar"/></a>
           <nav><a href="#services">الصيانة</a>{showAccessories&&<a href="#accessories">الإكسسوارات</a>}{showPhones&&<a href="#phones">تليفونات للبيع</a>}<a href="#why">ليه إحنا؟</a><a href="#contact">تواصل</a></nav>
           <div className="header-actions">
             <a className="header-phone" href={`tel:+${PHONES[0].international}`}><Icon d={ICONS.phone} size={16}/><span dir="ltr">{PHONES[0].local}</span></a>
@@ -356,7 +377,7 @@ export default function App() {
             <div className="hero-visual" aria-hidden="true">
               <div className="phone-mock">
                 <div className="phone-notch"/>
-                <img src={LOGO_DATA_URI} alt=""/>
+                <div className="phone-logo"><Logo className="logo-hero"/></div>
                 <div className="phone-status"><span className="pulse-dot"/> جاهزين نستلم موبايلك</div>
                 <div className="phone-bar"><i style={{width:'92%'}}/></div>
                 <p>تشخيص · صيانة · اختبار قبل التسليم</p>
@@ -393,7 +414,7 @@ export default function App() {
         </div></section>
 
         <section className="cta" id="contact"><div className="container"><div className="cta-box reveal">
-          <img src={LOGO_DATA_URI} alt="عطلان فون"/>
+          <Logo className="logo-cta"/>
           <h2>موبايلك عطلان؟ متسيبوش كده.</h2>
           <p>{OWNER_NAME} · {SHOP_ADDRESS}. ابعت نوع الموبايل والعطل، وهنرد عليك بالحل والتكلفة قبل ما نبدأ.</p>
           <ContactButtons className="contact-buttons-center" />
@@ -401,7 +422,7 @@ export default function App() {
       </main>
 
       <footer className="footer"><div className="container footer-grid">
-        <div className="footer-brand"><img src={LOGO_DATA_URI} alt="عطلان فون"/><p>عطلان فون | Atlan Phone</p><span>{OWNER_NAME}</span></div>
+        <div className="footer-brand"><Logo className="logo-footer" tone="light"/><p>عطلان فون | Atlan Phone</p><span>{OWNER_NAME}</span></div>
         <div><h4>خدماتنا</h4><a href="#services">صيانة أعطال الهواتف</a>{showAccessories&&<a href="#accessories">إكسسوارات</a>}{showPhones&&<a href="#phones">تليفونات للبيع</a>}</div>
         <div><h4>تواصل معانا</h4><p className="footer-line"><Icon d={ICONS.pin} size={17}/>{SHOP_ADDRESS}</p>{PHONES.map(p=><a key={p.local} href={`tel:+${p.international}`}><span dir="ltr">{p.local}</span></a>)}</div>
         <div><h4>ابدأ دلوقتي</h4><p>ابعت العطل واتساب وخد الحل والسعر.</p><a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">ابعت واتساب</a></div>
