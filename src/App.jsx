@@ -12,29 +12,15 @@ const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER || PHONES[0].international
 const waLink = (text, number = WHATSAPP) =>
   `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 
-function ContactButtons({ className = '', message = 'السلام عليكم، عايز أستفسر عن صيانة موبايلي' }) {
-  return (
-    <div className={`contact-buttons ${className}`}>
-      {PHONES.map((phone) => (
-        <span className="contact-pair" key={phone.local}>
-          <a className="btn btn-contact" href={`tel:+${phone.international}`} aria-label={`اتصال برقم ${phone.local}`}>
-            ☎ اتصال <span className="phone-number" dir="ltr">{phone.local}</span>
-          </a>
-          <a
-            className="btn btn-contact btn-whatsapp"
-            href={waLink(message, phone.local === PHONES[0].local ? WHATSAPP : phone.international)}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`واتساب رقم ${phone.local}`}
-          >
-            واتساب <span className="phone-number" dir="ltr">{phone.local}</span>
-          </a>
-        </span>
-      ))}
-    </div>
-  );
-}
 
+const Icon=({d,size=20})=>(<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>);
+const ICONS={phone:'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z',chat:'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',pin:'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',check:'M20 6 9 17l-5-5',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',zap:'M13 2 3 14h9l-1 8 10-12h-9l1-8z',tool:'M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z',arrow:'M19 12H5 M12 19l-7-7 7-7',star:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'};
+function ContactButtons({className='',message='السلام عليكم، عايز أستفسر عن صيانة موبايلي'}){
+ return <div className={`contact-buttons ${className}`}>{PHONES.map(phone=><span className="contact-pair" key={phone.local}>
+ <a className="btn btn-contact" href={`tel:+${phone.international}`}><Icon d={ICONS.phone} size={17}/><span className="phone-number" dir="ltr">{phone.local}</span></a>
+ <a className="btn btn-contact btn-whatsapp" href={waLink(message,phone.local===PHONES[0].local?WHATSAPP:phone.international)} target="_blank" rel="noreferrer"><Icon d={ICONS.chat} size={17}/>واتساب</a>
+ </span>)}</div>;
+}
 const TYPE_LABELS = { service: 'خدمة صيانة', accessory: 'إكسسوار', phone: 'تليفون للبيع' };
 
 const FALLBACK = [
@@ -48,51 +34,24 @@ const FALLBACK = [
   { _id: 'f8', type: 'phone', title: 'تليفونات للبيع', description: 'هنا هتظهر التليفونات المتاحة للبيع — تابعنا أو كلمنا واسأل عن المتاح.', badge: 'قريبًا', price: null },
 ];
 
-function Card({ item }) {
-  return (
-    <article className="card">
-      {item.image ? (
-        <img className="card-img" src={item.image} alt={item.title} loading="lazy" />
-      ) : (
-        <div className="card-img card-img-empty" aria-hidden="true">
-          {item.type === 'service' ? '🔧' : item.type === 'accessory' ? '🎧' : '📱'}
-        </div>
-      )}
-      <div className="card-body">
-        {item.badge && <span className="badge">{item.badge}</span>}
-        <h3>{item.title}</h3>
-        <p>{item.description}</p>
-        <div className="card-foot">
-          <strong className="price">
-            {item.price != null ? `${Number(item.price).toLocaleString('ar-EG')} جنيه` : 'اسأل عن السعر'}
-          </strong>
-          <a className="btn btn-small" href={waLink(`السلام عليكم، عايز أستفسر عن: ${item.title}`)} target="_blank" rel="noreferrer">
-            اطلب / استفسر
-          </a>
-        </div>
-      </div>
-    </article>
-  );
-}
 
-function Section({ id, kicker, title, sub, items }) {
-  if (!items.length) return null;
-  return (
-    <section className="section" id={id}>
-      <div className="container">
-        <p className="kicker">{kicker}</p>
-        <h2>{title}</h2>
-        <p className="section-sub">{sub}</p>
-        <div className="grid">
-          {items.map((item) => (
-            <Card key={item._id} item={item} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+function Card({item,index}){
+ const glyph=item.type==='service'?ICONS.tool:item.type==='accessory'?ICONS.zap:ICONS.phone;
+ return <article className="card reveal" style={{'--delay':`${(index%4)*70}ms`}}>
+  <div className="card-media">{item.image?<img src={item.image} alt={item.title} loading="lazy"/>:<div className="card-art"><span className="art-ring"/><span className="art-icon"><Icon d={glyph} size={42}/></span><span className="art-line"/></div>}
+  {item.badge&&<span className="badge">{item.badge}</span>}<span className="card-type">{TYPE_LABELS[item.type]}</span></div>
+  <div className="card-body"><h3>{item.title}</h3><p>{item.description}</p>
+  <div className="card-foot"><strong className="price">{item.price!=null?<>{Number(item.price).toLocaleString('ar-EG')}<small> جنيه</small></>:'اسأل عن السعر'}</strong>
+  <a className="card-link" href={waLink(`السلام عليكم، عايز أستفسر عن: ${item.title}`)} target="_blank" rel="noreferrer">اطلب دلوقتي <Icon d={ICONS.arrow} size={17}/></a></div></div>
+ </article>;
 }
-
+function Section({id,kicker,title,sub,items,tone=''}){
+ if(!items.length)return null;
+ return <section className={`section ${tone}`} id={id}><div className="container">
+ <div className="section-head reveal"><div><p className="kicker"><span/>{kicker}</p><h2>{title}</h2></div><p className="section-sub">{sub}</p></div>
+ <div className="grid">{items.map((item,i)=><Card key={item._id} item={item} index={i}/>)}</div>
+ </div></section>;
+}
 function Admin() {
   const [token, setToken] = useState(() => sessionStorage.getItem('atlan-admin-token') || '');
   const [password, setPassword] = useState('');
@@ -280,6 +239,13 @@ export default function App() {
       .catch(() => {}); // لو الـ API لسه مش مربوط، البيانات الافتراضية شغالة
   }, []);
 
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [items, route]);
+
   if (route.startsWith('#admin')) return <Admin />;
 
   const by = (type) => items.filter((i) => i.type === type);
@@ -287,109 +253,94 @@ export default function App() {
   return (
     <>
       <header className="header">
-        <div className="topbar">
-          <div className="container topbar-in">
-            <span><strong>{OWNER_NAME}</strong> · 📍 {SHOP_ADDRESS}</span>
-            <ContactButtons className="contact-buttons-compact" />
-          </div>
-        </div>
         <div className="container header-in">
-          <a className="brand" href="#/">
-            <img src={LOGO_DATA_URI} alt="عطلان فون | Atlan Phone" />
-          </a>
-          <nav>
-            <a href="#services">الصيانة</a>
-            <a href="#accessories">الإكسسوارات</a>
-            <a href="#phones">تليفونات للبيع</a>
-            <a href="#contact">كلمنا</a>
-          </nav>
-          <a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">
-            صلّح موبايلك
-          </a>
+          <a className="brand" href="#/"><img src={LOGO_DATA_URI} alt="عطلان فون | Atlan Phone" /></a>
+          <nav><a href="#services">الصيانة</a><a href="#accessories">الإكسسوارات</a><a href="#phones">تليفونات للبيع</a><a href="#why">ليه إحنا؟</a><a href="#contact">تواصل</a></nav>
+          <div className="header-actions">
+            <a className="header-phone" href={`tel:+${PHONES[0].international}`}><Icon d={ICONS.phone} size={16}/><span dir="ltr">{PHONES[0].local}</span></a>
+            <a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">صلّح موبايلك</a>
+          </div>
         </div>
       </header>
 
       <main>
         <section className="hero">
+          <div className="hero-glow glow-a"/><div className="hero-glow glow-b"/><div className="hero-grid-bg"/>
           <div className="container hero-in">
-            <div>
-              <p className="hero-kicker">{OWNER_NAME} · صيانة أعطال الهواتف • قطع غيار عالية الجودة</p>
-              <h1>
-                موبايلك عطلان؟
-                <span> هنرجعهولك شغال.</span>
-              </h1>
-              <p className="hero-sub">
-                شاشة مكسورة، بطارية ميتة، شحن بيقطع، أو موبايل مش بيفتح أصلًا — هاته عندنا في {SHOP_ADDRESS}،
-                هنشخص العطل ونصلحه بقطع غيار عالية الجودة وبتكلفة مناسبة، ونقولك الحل والتكلفة قبل ما نبدأ.
-              </p>
-              <p className="hero-address">📍 {SHOP_ADDRESS}</p>
-              <ContactButtons className="contact-buttons-hero" message="السلام عليكم، موبايلي عطلان وعايز أصلحه" />
+            <div className="hero-copy">
+              <p className="hero-pill"><span className="pulse-dot"/>{OWNER_NAME} · {SHOP_ADDRESS}</p>
+              <h1>موبايلك عطلان؟<span>هنرجعهولك شغال.</span></h1>
+              <p className="hero-sub">شاشة مكسورة، بطارية ميتة، شحن بيقطع، أو موبايل مش بيفتح أصلًا — صيانة أعطال الهواتف بقطع غيار عالية الجودة، وبتكلفة مناسبة تعرفها قبل ما نبدأ.</p>
               <div className="hero-cta">
-                <a className="btn btn-big btn-ghost-light" href="#services">
-                  شوف خدمات الصيانة
-                </a>
+                <a className="btn btn-big" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer"><Icon d={ICONS.chat}/> ابعت العطل واتساب</a>
+                <a className="btn btn-big btn-glass" href="#services">اكتشف خدماتنا</a>
               </div>
-              <ul className="hero-points">
-                <li>✓ صيانة أعطال الهواتف</li>
-                <li>✓ قطع غيار عالية الجودة</li>
-                <li>✓ خدمة بتكلفة مناسبة</li>
-              </ul>
+              <div className="hero-trust">
+                <span><Icon d={ICONS.shield} size={18}/> قطع غيار عالية الجودة</span>
+                <span><Icon d={ICONS.check} size={18}/> السعر قبل التنفيذ</span>
+                <span><Icon d={ICONS.zap} size={18}/> خدمة بتكلفة مناسبة</span>
+              </div>
             </div>
-            <div className="hero-logo">
-              <img src={LOGO_DATA_URI} alt="عطلان فون | Atlan Phone" />
+            <div className="hero-visual" aria-hidden="true">
+              <div className="phone-mock">
+                <div className="phone-notch"/>
+                <img src={LOGO_DATA_URI} alt=""/>
+                <div className="phone-status"><span className="pulse-dot"/> جاهزين نستلم موبايلك</div>
+                <div className="phone-bar"><i style={{width:'92%'}}/></div>
+                <p>تشخيص · صيانة · اختبار قبل التسليم</p>
+              </div>
+              <div className="float-card fc-a"><Icon d={ICONS.tool}/><div><strong>صيانة أعطال</strong><small>شاشات · بطاريات · بوردة</small></div></div>
+              <div className="float-card fc-b"><Icon d={ICONS.shield}/><div><strong>قطع غيار</strong><small>عالية الجودة</small></div></div>
             </div>
           </div>
+          <div className="marquee" aria-hidden="true"><div className="marquee-track">{Array.from({length:2}).map((_,k)=><span key={k}>تغيير شاشات ✦ بطاريات ✦ سوكت شحن ✦ أعطال بوردة ✦ إكسسوارات ✦ تليفونات للبيع ✦ قطع غيار عالية الجودة ✦&nbsp;</span>)}</div></div>
         </section>
 
-        <section className="strip">
-          <div className="container strip-in">
-            <div><strong>ابعت نوع موبايلك والعطل</strong><span>في رسالة واحدة</span></div>
-            <div><strong>نرد عليك بالحل والتكلفة</strong><span>قبل ما نبدأ أي حاجة</span></div>
-            <div><strong>استلم موبايلك شغال</strong><span>ومختبر قدامك</span></div>
+        <section className="steps"><div className="container">
+          <div className="steps-grid">
+            {[['01','ابعت العطل','نوع موبايلك والمشكلة في رسالة واتساب واحدة.'],['02','اعرف الحل والسعر','نرد عليك بالتشخيص والتكلفة قبل أي تنفيذ.'],['03','استلم موبايلك شغال','بعد الصيانة والاختبار، جاهز يرجع لحياتك.']].map(([n,t,d])=>(
+              <article className="step reveal" key={n}><span className="step-num">{n}</span><h3>{t}</h3><p>{d}</p></article>))}
           </div>
-        </section>
+        </div></section>
 
-        <Section
-          id="services"
-          kicker="خدمات الصيانة"
-          title="أي عطل… له حل عندنا"
-          sub="من الشاشة المكسورة لأعطال البوردة، صيانة أعطال الهواتف بقطع غيار عالية الجودة وخدمة بتكلفة مناسبة، وبنقولك التكلفة قبل التنفيذ."
-          items={by('service')}
-        />
-        <Section
-          id="accessories"
-          kicker="الإكسسوارات"
-          title="كل اللي موبايلك محتاجه"
-          sub="كفرات واسكرينات وشواحن وكابلات تحمي موبايلك وتخليه يعيش أطول."
-          items={by('accessory')}
-        />
-        <Section
-          id="phones"
-          kicker="تليفونات للبيع"
-          title="عايز تليفون جديد؟"
-          sub="تليفونات متاحة للبيع بحالة ممتازة وأسعار على قد الإيد — اسأل عن المتاح دلوقتي."
-          items={by('phone')}
-        />
+        <Section id="services" kicker="خدمات الصيانة" title="أي عطل… له حل عندنا" sub="من الشاشة المكسورة لأعطال البوردة، بنشخص صح ونصلح بقطع غيار عالية الجودة — وبنقولك التكلفة قبل ما نبدأ." items={by('service')} />
+        <Section id="accessories" kicker="الإكسسوارات" title="حماية وشياكة لموبايلك" sub="كفرات واسكرينات وشواحن وكابلات تخلي موبايلك يعيش أطول ويبان أحلى." items={by('accessory')} tone="section-alt" />
+        <Section id="phones" kicker="تليفونات للبيع" title="جاهز لتليفون جديد؟" sub="تليفونات متاحة للبيع بحالة ممتازة وأسعار على قد الإيد — اسأل عن المتاح دلوقتي." items={by('phone')} />
 
-        <section className="cta" id="contact">
-          <div className="container cta-in">
-            <h2>موبايلك عطلان؟ متسيبوش كده.</h2>
-            <p>{OWNER_NAME} · 📍 {SHOP_ADDRESS}. ابعت نوع الموبايل والعطل، وهنرد عليك بالحل والتكلفة قبل ما نبدأ.</p>
-            <ContactButtons className="contact-buttons-center" />
+        <section className="why" id="why"><div className="container why-in">
+          <div className="reveal">
+            <p className="kicker light"><span/>ليه عطلان فون؟</p>
+            <h2>صيانة تثق فيها،<br/>من غير مفاجآت.</h2>
+            <p className="why-sub">إحنا عارفين إن موبايلك مش مجرد جهاز — ده شغلك وصورك وحياتك. عشان كده بنشتغل بشفافية من أول رسالة لحد التسليم.</p>
+            <a className="btn btn-big" href={waLink('السلام عليكم، عايز أستفسر عن صيانة موبايلي')} target="_blank" rel="noreferrer">كلمنا دلوقتي <Icon d={ICONS.arrow}/></a>
           </div>
-        </section>
+          <div className="why-cards">
+            {[[ICONS.shield,'قطع غيار عالية الجودة','بنختار قطع تعيش معاك، مش حل مؤقت يبوظ بعد أسبوع.'],[ICONS.check,'شفافية في السعر','تعرف الحل والتكلفة قبل التنفيذ، ومفيش إضافات مفاجئة.'],[ICONS.zap,'تكلفة مناسبة','خدمة محترفة بسعر عادل، من غير ما تدفع زيادة.'],[ICONS.pin,'في قلب وسط البلد',`${SHOP_ADDRESS} — سهل توصله من أي حتة.`]].map(([d,t,desc],i)=>(
+              <article className="why-card reveal" style={{'--delay':`${i*70}ms`}} key={t}><span className="why-icon"><Icon d={d} size={24}/></span><h3>{t}</h3><p>{desc}</p></article>))}
+          </div>
+        </div></section>
+
+        <section className="cta" id="contact"><div className="container"><div className="cta-box reveal">
+          <img src={LOGO_DATA_URI} alt="عطلان فون"/>
+          <h2>موبايلك عطلان؟ متسيبوش كده.</h2>
+          <p>{OWNER_NAME} · {SHOP_ADDRESS}. ابعت نوع الموبايل والعطل، وهنرد عليك بالحل والتكلفة قبل ما نبدأ.</p>
+          <ContactButtons className="contact-buttons-center" />
+        </div></div></section>
       </main>
 
-      <footer className="footer">
-        <div className="container footer-in">
-          <img src={LOGO_DATA_URI} alt="عطلان فون" />
-          <p>عطلان فون | Atlan Phone — {OWNER_NAME}</p>
-          <p>📍 {SHOP_ADDRESS}</p>
-          <p className="muted">صيانة أعطال الهواتف وقطع غيار عالية الجودة وخدمة بتكلفة مناسبة، وإكسسوارات وتليفونات للبيع.</p>
-          <ContactButtons className="contact-buttons-center contact-buttons-footer" />
-          <p className="muted">موبايلك عطلان؟ هنرجعهولك شغال. <a href="#admin">لوحة التحكم</a></p>
-        </div>
+      <footer className="footer"><div className="container footer-grid">
+        <div className="footer-brand"><img src={LOGO_DATA_URI} alt="عطلان فون"/><p>عطلان فون | Atlan Phone</p><span>{OWNER_NAME}</span></div>
+        <div><h4>خدماتنا</h4><a href="#services">صيانة أعطال الهواتف</a><a href="#accessories">إكسسوارات</a><a href="#phones">تليفونات للبيع</a></div>
+        <div><h4>تواصل معانا</h4><p className="footer-line"><Icon d={ICONS.pin} size={17}/>{SHOP_ADDRESS}</p>{PHONES.map(p=><a key={p.local} href={`tel:+${p.international}`}><span dir="ltr">{p.local}</span></a>)}</div>
+        <div><h4>ابدأ دلوقتي</h4><p>ابعت العطل واتساب وخد الحل والسعر.</p><a className="btn btn-small" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer">ابعت واتساب</a></div>
+      </div>
+      <div className="container footer-bottom"><span>© عطلان فون — موبايلك عطلان؟ هنرجعهولك شغال.</span><a href="#admin">لوحة التحكم</a></div>
       </footer>
+
+      <div className="mobile-cta">
+        <a href={`tel:+${PHONES[0].international}`}><Icon d={ICONS.phone} size={18}/> اتصال</a>
+        <a className="mobile-wa" href={waLink('السلام عليكم، موبايلي عطلان وعايز أصلحه')} target="_blank" rel="noreferrer"><Icon d={ICONS.chat} size={18}/> واتساب</a>
+      </div>
     </>
   );
 }
