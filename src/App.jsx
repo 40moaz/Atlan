@@ -13,7 +13,7 @@ const waLink = (text, number = WHATSAPP) =>
 
 
 const Icon=({d,size=20})=>(<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>);
-const ICONS={phone:'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z',chat:'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',pin:'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',check:'M20 6 9 17l-5-5',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',zap:'M13 2 3 14h9l-1 8 10-12h-9l1-8z',tool:'M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z',arrow:'M19 12H5 M12 19l-7-7 7-7',star:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'};
+const ICONS={phone:'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z',chat:'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z',pin:'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',check:'M20 6 9 17l-5-5',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',zap:'M13 2 3 14h9l-1 8 10-12h-9l1-8z',tool:'M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z',arrow:'M19 12H5 M12 19l-7-7 7-7',star:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3',plus:'M12 5v14 M5 12h14',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',eyeOff:'M9.9 4.24A9.5 9.5 0 0 1 12 4c6.5 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68 M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.39-1.61 M2 2l20 20 M9.88 9.88a3 3 0 1 0 4.24 4.24',lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',edit:'M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z',trash:'M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v6 M14 11v6',x:'M18 6 6 18 M6 6l12 12',layers:'M12 2 2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5'};
 function Logo({className='',tone='navy'}){
  return <svg className={`logo-svg logo-${tone} ${className}`} viewBox="0 0 400 144" role="img" aria-label="عطلان فون | Atlan Phone" xmlns="http://www.w3.org/2000/svg">
   <title>عطلان فون | Atlan Phone</title>
@@ -73,228 +73,195 @@ function Section({id,kicker,title,sub,items,tone=''}){
  <div className="grid">{items.map((item,i)=><Card key={item._id} item={item} index={i}/>)}</div>
  </div></section>;
 }
-function Admin() {
-  const [token, setToken] = useState(() => sessionStorage.getItem('atlan-admin-token') || '');
-  const [password, setPassword] = useState('');
-  const [items, setItems] = useState([]);
-  const [error, setError] = useState('');
-  const [form, setForm] = useState({ type: 'service', title: '', description: '', price: '', image: '', badge: '', active: true, sort: 0 });
-  const [editingId, setEditingId] = useState(null);
-  const [settings, setSettings] = useState(null);
-  const [savingSection, setSavingSection] = useState('');
 
-  const headers = useMemo(
-    () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }),
-    [token]
-  );
+const EMPTY_FORM={type:'service',title:'',description:'',price:'',image:'',badge:'',active:true,sort:0};
+function Admin(){
+ const [token,setToken]=useState(()=>sessionStorage.getItem('atlan-admin-token')||'');
+ const [password,setPassword]=useState(''); const [showPass,setShowPass]=useState(false);
+ const [items,setItems]=useState([]); const [settings,setSettings]=useState(null);
+ const [error,setError]=useState(''); const [notice,setNotice]=useState('');
+ const [form,setForm]=useState(EMPTY_FORM); const [editingId,setEditingId]=useState(null);
+ const [loading,setLoading]=useState(false); const [loginLoading,setLoginLoading]=useState(false);
+ const [submitting,setSubmitting]=useState(false); const [savingSection,setSavingSection]=useState('');
+ const [busyId,setBusyId]=useState(''); const [query,setQuery]=useState(''); const [filter,setFilter]=useState('all');
+ const [deleteItem,setDeleteItem]=useState(null);
+ const headers=useMemo(()=>({'Content-Type':'application/json',Authorization:`Bearer ${token}`}),[token]);
+ const say=(msg)=>{setNotice(msg);window.clearTimeout(window.__atlanNotice);window.__atlanNotice=window.setTimeout(()=>setNotice(''),3200);};
+ const logout=()=>{sessionStorage.removeItem('atlan-admin-token');setToken('');setItems([]);setSettings(null);};
+ async function load(showLoader=true){
+   if(showLoader)setLoading(true);
+   try{
+     const [a,b]=await Promise.all([fetch('/api/admin/items',{headers}),fetch('/api/admin/settings',{headers})]);
+     if(a.status===401){logout();throw new Error('انتهت الجلسة، سجل دخول تاني');}
+     if(!a.ok)throw new Error((await a.json()).error||'حصلت مشكلة في تحميل العناصر');
+     setItems(await a.json()); if(b.ok)setSettings(await b.json());
+   }finally{if(showLoader)setLoading(false);}
+ }
+ useEffect(()=>{if(token)load().catch(e=>setError(e.message));},[token]);
+ async function login(e){e.preventDefault();setError('');setLoginLoading(true);
+   try{const res=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
+   const data=await res.json(); if(!res.ok)throw new Error(data.error||'معرفناش نسجل دخول');
+   sessionStorage.setItem('atlan-admin-token',data.token);setPassword('');setToken(data.token);}
+   catch(err){setError(err.message);}finally{setLoginLoading(false);}}
+ async function toggleSection(key,value){if(!settings||savingSection)return;const prev=settings;setSettings({...settings,[key]:value});setSavingSection(key);setError('');
+   try{const res=await fetch('/api/admin/settings',{method:'PUT',headers,body:JSON.stringify({[key]:value})});
+   if(!res.ok)throw new Error((await res.json()).error||'معرفناش نحفظ الإعداد');
+   setSettings(await res.json());say(value?'القسم بقى ظاهر في الموقع':'القسم اتخفى من الموقع كله');}
+   catch(e){setSettings(prev);setError(e.message);}finally{setSavingSection('');}}
+ const resetForm=()=>{setForm(EMPTY_FORM);setEditingId(null);};
+ async function submit(e){e.preventDefault();if(submitting)return;setError('');setSubmitting(true);
+   try{const res=await fetch(editingId?`/api/admin/items/${editingId}`:'/api/admin/items',{method:editingId?'PUT':'POST',headers,body:JSON.stringify(form)});
+   if(!res.ok)throw new Error((await res.json()).error||'حصلت مشكلة');
+   say(editingId?'اتحفظ التعديل بنجاح':'اتضاف العنصر بنجاح');resetForm();await load(false);}
+   catch(err){setError(err.message);}finally{setSubmitting(false);}}
+ async function remove(){if(!deleteItem)return;setBusyId(deleteItem._id);setError('');
+   try{const res=await fetch(`/api/admin/items/${deleteItem._id}`,{method:'DELETE',headers});
+   if(!res.ok)throw new Error((await res.json()).error||'معرفناش نحذف العنصر');
+   if(editingId===deleteItem._id)resetForm();setDeleteItem(null);say('اتحذف العنصر');await load(false);}
+   catch(e){setError(e.message);}finally{setBusyId('');}}
+ const startEdit=(item)=>{setEditingId(item._id);setForm({...EMPTY_FORM,...item,price:item.price??''});setError('');
+   document.getElementById('admin-form-card')?.scrollIntoView({behavior:'smooth',block:'start'});};
+ const counts=useMemo(()=>({all:items.length,service:items.filter(i=>i.type==='service').length,accessory:items.filter(i=>i.type==='accessory').length,phone:items.filter(i=>i.type==='phone').length,hidden:items.filter(i=>!i.active).length}),[items]);
+ const visible=useMemo(()=>items.filter(i=>(filter==='all'||i.type===filter)&&(`${i.title} ${i.description||''} ${i.badge||''}`.includes(query.trim()))),[items,filter,query]);
 
-  async function load() {
-    const [itemsRes, settingsRes] = await Promise.all([
-      fetch('/api/admin/items', { headers }),
-      fetch('/api/admin/settings', { headers }),
-    ]);
-    if (!itemsRes.ok) throw new Error((await itemsRes.json()).error || 'حصلت مشكلة');
-    setItems(await itemsRes.json());
-    if (settingsRes.ok) setSettings(await settingsRes.json());
-  }
+ if(!token)return <main className="admin-login">
+   <div className="admin-login-bg" aria-hidden="true"><i/><i/></div>
+   <section className="admin-login-card">
+     <a className="admin-back" href="#/"><Icon d={ICONS.arrow} size={18}/> رجوع للموقع</a>
+     <div className="admin-login-logo"><Logo/></div>
+     <p className="admin-eyebrow"><Icon d={ICONS.lock} size={16}/> منطقة الإدارة</p>
+     <h1>أهلًا بيك في لوحة التحكم</h1>
+     <p className="admin-login-sub">عدّل الخدمات والمنتجات وأقسام الموقع من موبايلك في ثواني.</p>
+     <form onSubmit={login} className="admin-login-form">
+       <label>كلمة مرور الأدمن
+         <span className="password-field">
+           <input type={showPass?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password" placeholder="••••••••" dir="ltr"/>
+           <button type="button" onClick={()=>setShowPass(!showPass)} aria-label={showPass?'إخفاء كلمة المرور':'إظهار كلمة المرور'}><Icon d={showPass?ICONS.eyeOff:ICONS.eye} size={21}/></button>
+         </span>
+       </label>
+       {error&&<p className="admin-alert error" role="alert">{error}</p>}
+       <button className="btn admin-primary" type="submit" disabled={loginLoading||!password}>{loginLoading?<><span className="spinner"/> جاري الدخول…</>:<><Icon d={ICONS.lock} size={19}/> دخول لوحة التحكم</>}</button>
+     </form>
+     <div className="admin-login-points"><span><Icon d={ICONS.check} size={16}/> تعديل فوري</span><span><Icon d={ICONS.zap} size={16}/> سريع على الموبايل</span><span><Icon d={ICONS.shield} size={16}/> جلسة محمية</span></div>
+   </section>
+ </main>;
 
-  async function toggleSection(key, value) {
-    if (!settings || savingSection) return;
-    const previous = settings;
-    setSettings({ ...settings, [key]: value });
-    setSavingSection(key);
-    setError('');
-    try {
-      const res = await fetch('/api/admin/settings', {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ [key]: value }),
-      });
-      if (!res.ok) throw new Error((await res.json()).error || 'معرفناش نحفظ الإعداد');
-      setSettings(await res.json());
-    } catch (e) {
-      setSettings(previous);
-      setError(e.message);
-    } finally {
-      setSavingSection('');
-    }
-  }
+ return <main className="admin-shell">
+  <header className="admin-topbar"><div className="admin-topbar-in">
+    <a href="#/" className="admin-brand" aria-label="عطلان فون"><Logo/></a>
+    <div className="admin-top-actions">
+      <a className="admin-icon-btn" href="#/" aria-label="عرض الموقع"><Icon d={ICONS.eye} size={20}/><span>الموقع</span></a>
+      <button className="admin-icon-btn danger-soft" onClick={logout}><Icon d={ICONS.logout} size={20}/><span>خروج</span></button>
+    </div>
+  </div></header>
 
-  useEffect(() => {
-    if (token) load().catch((e) => setError(e.message));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
-
-  async function login(e) {
-    e.preventDefault();
-    setError('');
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    });
-    const data = await res.json();
-    if (!res.ok) return setError(data.error || 'معرفناش نسجل دخول');
-    sessionStorage.setItem('atlan-admin-token', data.token);
-    setToken(data.token);
-  }
-
-  async function submit(e) {
-    e.preventDefault();
-    setError('');
-    const url = editingId ? `/api/admin/items/${editingId}` : '/api/admin/items';
-    const res = await fetch(url, { method: editingId ? 'PUT' : 'POST', headers, body: JSON.stringify(form) });
-    if (!res.ok) return setError((await res.json()).error || 'حصلت مشكلة');
-    setForm({ type: 'service', title: '', description: '', price: '', image: '', badge: '', active: true, sort: 0 });
-    setEditingId(null);
-    load();
-  }
-
-  async function remove(id) {
-    if (!confirm('متأكد إنك عايز تحذف العنصر ده؟')) return;
-    await fetch(`/api/admin/items/${id}`, { method: 'DELETE', headers });
-    load();
-  }
-
-  if (!token) {
-    return (
-      <main className="admin container">
-        <h1>لوحة تحكم عطلان فون</h1>
-        <form className="admin-form" onSubmit={login}>
-          <label>
-            كلمة مرور الأدمن
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </label>
-          {error && <p className="error">{error}</p>}
-          <button className="btn" type="submit">دخول</button>
-        </form>
-        <p><a href="#/">← رجوع للموقع</a></p>
-      </main>
-    );
-  }
-
-  return (
-    <main className="admin container">
-      <div className="admin-head">
-        <h1>لوحة التحكم</h1>
-        <div>
-          <a className="btn btn-ghost" href="#/">الموقع</a>{' '}
-          <button className="btn btn-ghost" onClick={() => { sessionStorage.removeItem('atlan-admin-token'); setToken(''); }}>
-            خروج
-          </button>
-        </div>
+  <div className="admin-wrap">
+    <section className="admin-hero">
+      <div><p className="admin-eyebrow light"><span className="pulse-dot"/> لوحة تحكم عطلان فون</p>
+      <h1>كل الموقع تحت إيدك.</h1><p>ضيف وعدّل واخفي الخدمات والمنتجات، وتحكم في أقسام الموقع من مكان واحد.</p></div>
+      <div className="admin-stats">
+        <div><strong>{counts.all}</strong><span>كل العناصر</span></div>
+        <div><strong>{counts.service}</strong><span>خدمات</span></div>
+        <div><strong>{counts.accessory+counts.phone}</strong><span>منتجات</span></div>
+        <div><strong>{counts.hidden}</strong><span>مخفي</span></div>
       </div>
+    </section>
 
-      <section className="admin-form section-toggles">
-        <h2>أقسام الموقع</h2>
-        <p className="muted">اقفل أي قسم وهيختفي من الموقع كله: النافبار والصفحة والفوتر وكل الروابط. افتحه تاني هيرجع زي ما كان.</p>
-        {[
-          ['accessoriesEnabled', 'قسم الإكسسوارات'],
-          ['phonesEnabled', 'قسم تليفونات للبيع'],
-        ].map(([key, label]) => (
-          <div className="toggle-row" key={key}>
-            <div>
-              <strong>{label}</strong>
-              <span className="muted">{!settings ? 'جاري التحميل…' : settings[key] ? 'ظاهر في الموقع' : 'مخفي من الموقع كله'}</span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={!!settings?.[key]}
-              aria-label={label}
-              className={`toggle-switch ${settings?.[key] ? 'on' : ''}`}
-              disabled={!settings || savingSection === key}
-              onClick={() => toggleSection(key, !settings[key])}
-            >
-              <span />
-            </button>
-          </div>
-        ))}
-        {error && <p className="error">{error}</p>}
-      </section>
+    {error&&<p className="admin-alert error" role="alert">{error}<button onClick={()=>setError('')} aria-label="إغلاق"><Icon d={ICONS.x} size={17}/></button></p>}
 
+    <section className="admin-card">
+      <div className="admin-card-head"><span className="admin-card-icon"><Icon d={ICONS.layers} size={22}/></span>
+      <div><h2>أقسام الموقع</h2><p>اقفل القسم وهيختفي من النافبار والصفحة والفوتر وكل الروابط.</p></div></div>
+      <div className="toggle-grid">
+      {[['accessoriesEnabled','قسم الإكسسوارات','جرابات واسكرينات وشواحن'],['phonesEnabled','قسم تليفونات للبيع','التليفونات المعروضة للبيع']].map(([key,label,desc])=>(
+        <div className={`toggle-card ${settings?.[key]?'is-on':''}`} key={key}>
+          <div><strong>{label}</strong><small>{desc}</small>
+          <span className={`status-pill ${settings?.[key]?'on':''}`}>{!settings?'جاري التحميل…':savingSection===key?'جاري الحفظ…':settings[key]?'ظاهر في الموقع':'مخفي من الموقع كله'}</span></div>
+          <button type="button" role="switch" aria-checked={!!settings?.[key]} aria-label={label}
+            className={`toggle-switch ${settings?.[key]?'on':''}`} disabled={!settings||!!savingSection}
+            onClick={()=>toggleSection(key,!settings[key])}><span/></button>
+        </div>))}
+      </div>
+    </section>
+
+    <section className="admin-card" id="admin-form-card">
+      <div className="admin-card-head"><span className="admin-card-icon orange"><Icon d={editingId?ICONS.edit:ICONS.plus} size={22}/></span>
+      <div><h2>{editingId?'تعديل العنصر':'إضافة خدمة أو منتج'}</h2><p>{editingId?'غيّر اللي محتاجه واضغط حفظ.':'املأ الاسم والنوع، والباقي اختياري.'}</p></div></div>
       <form className="admin-form" onSubmit={submit}>
-        <h2>{editingId ? 'تعديل عنصر' : 'إضافة خدمة / منتج'}</h2>
-        <div className="form-grid">
-          <label>
-            النوع
-            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-              <option value="service">خدمة صيانة</option>
-              <option value="accessory">إكسسوار</option>
-              <option value="phone">تليفون للبيع</option>
-            </select>
-          </label>
-          <label>
-            الاسم *
-            <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required placeholder="مثال: تغيير شاشة آيفون" />
-          </label>
-          <label>
-            السعر بالجنيه (سيبه فاضي = اسأل عن السعر)
-            <input type="number" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
-          </label>
-          <label>
-            شارة (اختياري)
-            <input value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} placeholder="مثال: الأكثر طلبًا" />
-          </label>
-          <label>
-            رابط صورة (اختياري)
-            <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://…" />
-          </label>
-          <label>
-            الترتيب
-            <input type="number" value={form.sort} onChange={(e) => setForm({ ...form, sort: e.target.value })} />
-          </label>
+        <div className="type-picker" role="radiogroup" aria-label="نوع العنصر">
+          {[['service','خدمة صيانة',ICONS.tool],['accessory','إكسسوار',ICONS.zap],['phone','تليفون للبيع',ICONS.phone]].map(([value,label,icon])=>(
+          <button type="button" key={value} role="radio" aria-checked={form.type===value}
+            className={form.type===value?'selected':''} onClick={()=>setForm({...form,type:value})}>
+            <Icon d={icon} size={21}/><span>{label}</span></button>))}
         </div>
-        <label>
-          الوصف
-          <textarea rows="3" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
-          ظاهر في الموقع
-        </label>
-        {error && <p className="error">{error}</p>}
-        <div>
-          <button className="btn" type="submit">{editingId ? 'حفظ التعديل' : 'إضافة'}</button>{' '}
-          {editingId && (
-            <button className="btn btn-ghost" type="button" onClick={() => setEditingId(null)}>
-              إلغاء
-            </button>
-          )}
+        <label className="field field-wide">الاسم *
+          <input value={form.title} onChange={e=>setForm({...form,title:e.target.value})} required placeholder="مثال: تغيير شاشة آيفون 13"/></label>
+        <label className="field field-wide">الوصف
+          <textarea rows="3" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} placeholder="اكتب وصف قصير يشد الزبون…"/></label>
+        <label className="field">السعر بالجنيه
+          <input type="number" min="0" inputMode="numeric" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} placeholder="فاضي = اسأل عن السعر"/></label>
+        <label className="field">شارة
+          <input value={form.badge} onChange={e=>setForm({...form,badge:e.target.value})} placeholder="مثال: الأكثر طلبًا"/></label>
+        <label className="field">رابط صورة
+          <input type="url" dir="ltr" value={form.image} onChange={e=>setForm({...form,image:e.target.value})} placeholder="https://…"/></label>
+        <label className="field">الترتيب
+          <input type="number" inputMode="numeric" value={form.sort} onChange={e=>setForm({...form,sort:e.target.value})}/></label>
+        <button type="button" className={`visibility-toggle ${form.active?'on':''}`} onClick={()=>setForm({...form,active:!form.active})} aria-pressed={form.active}>
+          <span className="mini-switch"><i/></span><span><strong>{form.active?'ظاهر في الموقع':'مخفي من الموقع'}</strong><small>اضغط للتبديل</small></span>
+        </button>
+        <div className="admin-form-actions">
+          <button className="btn admin-primary" type="submit" disabled={submitting||!form.title.trim()}>
+            {submitting?<><span className="spinner"/> جاري الحفظ…</>:editingId?'حفظ التعديل':'إضافة العنصر'}</button>
+          {editingId&&<button className="btn admin-secondary" type="button" onClick={resetForm}>إلغاء التعديل</button>}
         </div>
       </form>
+    </section>
 
-      <div className="admin-list">
-        {items.map((item) => (
-          <div className="admin-row" key={item._id}>
-            <div>
-              <strong>{item.title}</strong>{' '}
-              <span className="muted">
-                ({TYPE_LABELS[item.type]}) — {item.price != null ? `${item.price} جنيه` : 'اسأل عن السعر'}
-                {!item.active && ' — مخفي'}
-              </span>
-              <p className="muted">{item.description}</p>
-            </div>
-            <div className="admin-actions">
-              <button
-                className="btn btn-small btn-ghost"
-                onClick={() => {
-                  setEditingId(item._id);
-                  setForm({ ...item, price: item.price ?? '' });
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              >
-                تعديل
-              </button>
-              <button className="btn btn-small btn-danger" onClick={() => remove(item._id)}>
-                حذف
-              </button>
-            </div>
-          </div>
-        ))}
+    <section className="admin-card admin-items-card">
+      <div className="admin-card-head"><span className="admin-card-icon"><Icon d={ICONS.layers} size={22}/></span>
+      <div><h2>الخدمات والمنتجات</h2><p>{visible.length} من {items.length} عنصر</p></div>
+      <button className="admin-refresh" onClick={()=>load().catch(e=>setError(e.message))} disabled={loading}>{loading?'جاري التحميل…':'تحديث'}</button></div>
+
+      <label className="admin-search"><Icon d={ICONS.search} size={20}/>
+        <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="دور باسم الخدمة أو المنتج…"/>
+        {query&&<button type="button" onClick={()=>setQuery('')} aria-label="مسح البحث"><Icon d={ICONS.x} size={18}/></button>}
+      </label>
+      <div className="filter-chips" role="tablist" aria-label="فلترة العناصر">
+        {[['all','الكل',counts.all],['service','صيانة',counts.service],['accessory','إكسسوارات',counts.accessory],['phone','تليفونات',counts.phone]].map(([value,label,count])=>(
+        <button key={value} role="tab" aria-selected={filter===value} className={filter===value?'selected':''} onClick={()=>setFilter(value)}>{label}<b>{count}</b></button>))}
       </div>
-    </main>
-  );
+
+      {loading?<div className="admin-skeletons" aria-label="جاري تحميل العناصر">{[1,2,3].map(i=><div key={i}/>)}</div>
+      :visible.length===0?<div className="admin-empty"><span><Icon d={ICONS.search} size={28}/></span>
+        <h3>مفيش عناصر هنا</h3><p>{query?'جرب كلمة بحث تانية.':'ضيف أول خدمة أو منتج من الفورم اللي فوق.'}</p>
+        {query&&<button className="btn admin-secondary" onClick={()=>setQuery('')}>مسح البحث</button>}</div>
+      :<div className="admin-list">{visible.map(item=>(
+        <article className={`admin-item ${!item.active?'is-hidden':''} ${editingId===item._id?'is-editing':''}`} key={item._id}>
+          <div className="admin-item-media">{item.image?<img src={item.image} alt="" loading="lazy"/>:<Icon d={item.type==='service'?ICONS.tool:item.type==='accessory'?ICONS.zap:ICONS.phone} size={27}/>}</div>
+          <div className="admin-item-body">
+            <div className="admin-item-title"><h3>{item.title}</h3>{item.badge&&<span className="mini-badge">{item.badge}</span>}</div>
+            <p>{item.description||'من غير وصف'}</p>
+            <div className="admin-item-meta"><span>{TYPE_LABELS[item.type]}</span>
+              <strong>{item.price!=null?`${Number(item.price).toLocaleString('ar-EG')} جنيه`:'اسأل عن السعر'}</strong>
+              <span className={`status-pill ${item.active?'on':''}`}>{item.active?'ظاهر':'مخفي'}</span></div>
+          </div>
+          <div className="admin-item-actions">
+            <button className="admin-action edit" onClick={()=>startEdit(item)}><Icon d={ICONS.edit} size={18}/> تعديل</button>
+            <button className="admin-action delete" onClick={()=>setDeleteItem(item)} disabled={busyId===item._id}><Icon d={ICONS.trash} size={18}/> حذف</button>
+          </div>
+        </article>))}</div>}
+    </section>
+  </div>
+
+  {notice&&<div className="admin-toast" role="status"><Icon d={ICONS.check} size={19}/>{notice}</div>}
+  {deleteItem&&<div className="admin-modal-backdrop" role="presentation" onClick={()=>!busyId&&setDeleteItem(null)}>
+    <div className="admin-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" onClick={e=>e.stopPropagation()}>
+      <span className="delete-icon"><Icon d={ICONS.trash} size={26}/></span>
+      <h2 id="delete-title">تحذف «{deleteItem.title}»؟</h2><p>العنصر هيتشال من الموقع ومش هتقدر ترجعه.</p>
+      <div><button className="btn admin-secondary" onClick={()=>setDeleteItem(null)} disabled={!!busyId}>لا، خليه</button>
+      <button className="btn admin-delete-btn" onClick={remove} disabled={!!busyId}>{busyId?<><span className="spinner"/> جاري الحذف…</>:'أيوه، احذف'}</button></div>
+    </div></div>}
+ </main>;
 }
 
 export default function App() {
