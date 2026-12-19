@@ -119,7 +119,7 @@ function requireAdmin(req, res, next) {
 /* ---------- المسارات ---------- */
 /* صورة معاينة اللينك 1200x630 — PNG من نص Base64، من غير قاعدة بيانات */
 const ogImageBuffer = Buffer.from(OG_IMAGE_PNG_BASE64, 'base64');
-app.get('/api/og-image.png', (req, res) => {
+app.get(['/api/og-image.png', '/og-image-v2.png'], (req, res) => {
   res.set({
     'Content-Type': 'image/png',
     'Content-Length': ogImageBuffer.length,

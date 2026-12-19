@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"npm run build","outputDirectory":"dist","rewrites":[{"destination":"/api/index.js","source":"/api/(.*)"},{"destination":"/index.html","source":"/(.*)"}]}
+{"$schema": "https://openapi.vercel.sh/vercel.json", "buildCommand": "npm run build", "outputDirectory": "dist", "rewrites": [{"source": "/og-image-v2.png", "destination": "/api/index.js"}, {"destination": "/api/index.js", "source": "/api/(.*)"}, {"destination": "/index.html", "source": "/(.*)"}]}
